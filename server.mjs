@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createSarvam, SarvamError } from './sarvam.mjs';
-import { LANGUAGES, askMessages, documentMessages, cleanReply, speechText } from './assistant.mjs';
+import { LANGUAGES, askMessages, documentMessages, cleanReply, numbersSupported, speechText } from './assistant.mjs';
 
 const PUBLIC = {
   '/': ['index.html', 'text/html; charset=utf-8'],
@@ -41,6 +41,10 @@ const language = v => { if (!Object.hasOwn(LANGUAGES, v)) throw new HttpError(40
 const text = (v, max) => { if (typeof v !== 'string' || !v.trim() || v.length > max) throw new HttpError(400, 'bad_text'); return v.trim(); };
 
 export function createApp({ sarvam, schemes, trustProxy = false, perMinute = 40 }) {
+  async function reply(messages) {
+    const raw = await sarvam.chatJson(messages, r => cleanReply(r, schemes) && numbersSupported(r, messages));
+    return cleanReply(raw, schemes);
+  }
   const hits = new Map();
   function limit(req) {
     const now = Date.now();
@@ -65,11 +69,10 @@ export function createApp({ sarvam, schemes, trustProxy = false, perMinute = 40 
         .filter(h => h && ['user', 'assistant'].includes(h.role) && typeof h.text === 'string')
         .map(h => ({ role: h.role, text: h.text.slice(0, 2000) }));
       while (history.length && history[0].role !== 'user') history.shift();
-      const raw = await sarvam.chatJson(askMessages({
+      return reply(askMessages({
         text: text(b.text, 1000), language: language(b.lang), history, schemes,
         documentText: typeof b.documentText === 'string' ? b.documentText.slice(0, 12000) : '',
       }));
-      return cleanReply(raw, schemes) ?? Promise.reject(new HttpError(502, 'upstream'));
     },
     async '/api/document'(req, url) {
       const type = (req.headers['content-type'] ?? '').split(';')[0];
@@ -77,9 +80,7 @@ export function createApp({ sarvam, schemes, trustProxy = false, perMinute = 40 
       const lang = language(url.searchParams.get('lang'));
       const documentText = (await sarvam.readDocument(await body(req, 10_000_000), type, lang)).slice(0, 12000);
       if (!documentText) throw new HttpError(422, 'unreadable');
-      const reply = cleanReply(await sarvam.chatJson(documentMessages({ documentText, language: lang, schemes })), schemes);
-      if (!reply) throw new HttpError(502, 'upstream');
-      return { ...reply, documentText };
+      return { ...await reply(documentMessages({ documentText, language: lang, schemes })), documentText };
     },
     async '/api/speak'(req) {
       const b = await json(req);

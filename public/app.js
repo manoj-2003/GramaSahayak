@@ -58,7 +58,9 @@ function card(r) {
   }
   const next = el('div', '', 'row');
   if (r.scheme) next.append(chip(t('eligible'), () => ask(t('eligibleQ'))), chip(t('apply'), () => ask(t('apply'))));
-  r.suggestions.forEach(s => next.append(chip(s, () => ask(s))));
+  // For a list of schemes, offer each scheme by name instead of the model's guesses.
+  r.related.forEach(s => { const n = lang === 'te-IN' ? s.name_te : s.name; next.append(chip(n, () => ask(n))); });
+  if (!r.related.length) r.suggestions.forEach(s => next.append(chip(s, () => ask(s))));
   c.append(next);
   return c;
 }

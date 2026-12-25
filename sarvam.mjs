@@ -5,8 +5,8 @@ export class SarvamError extends Error {
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-export function createSarvam({ apiKey, base = 'https://api.sarvam.ai', pollMs = 5000, retryMs = 800 }) {
-  async function call(path, { headers = {}, ...init } = {}, timeout = 30000) {
+export function createSarvam({ apiKey, base = 'https://api.sarvam.ai', pollMs = 5000, retryMs = 800, chatTimeoutMs = 12000 }) {
+  async function call(path, { headers = {}, ...init } = {}, timeout = 30000, retryTimeout = false) {
     for (let attempt = 0; ; attempt++) {
       let res;
       try {
@@ -16,6 +16,7 @@ export function createSarvam({ apiKey, base = 'https://api.sarvam.ai', pollMs = 
           signal: AbortSignal.timeout(timeout),
         });
       } catch (e) {
+        if (retryTimeout && attempt < 1) continue;
         throw new SarvamError(504, `Sarvam request failed: ${e.name}`);
       }
       if (res.ok) return res.json();
@@ -24,9 +25,9 @@ export function createSarvam({ apiKey, base = 'https://api.sarvam.ai', pollMs = 
       throw new SarvamError(res.status, body.slice(0, 300));
     }
   }
-  const postJson = (path, body, timeout) => call(path, {
+  const postJson = (path, body, timeout, retryTimeout) => call(path, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-  }, timeout);
+  }, timeout, retryTimeout);
 
   return {
     async transcribe(audio, type, language = 'unknown') {
@@ -40,17 +41,18 @@ export function createSarvam({ apiKey, base = 'https://api.sarvam.ai', pollMs = 
       return { text: (r.transcript ?? '').trim(), language: r.language_code ?? null };
     },
 
-    async chatJson(messages) {
+    // accept(value) returns false to ask the model again.
+    async chatJson(messages, accept = () => true) {
       for (let attempt = 0; ; attempt++) {
         const r = await postJson('/v2/chat/completions', {
           model: 'sarvam-105b', reasoning_effort: 'low', temperature: 0.2, max_tokens: 4000,
           response_format: { type: 'json_object' }, messages,
-        }, 45000);
+        }, chatTimeoutMs, true);
         try {
           const value = JSON.parse(r.choices[0].message.content);
-          if (value && typeof value === 'object' && !Array.isArray(value)) return value;
+          if (value && typeof value === 'object' && !Array.isArray(value) && accept(value)) return value;
         } catch { /* fall through to retry */ }
-        if (attempt >= 1) throw new SarvamError(502, 'Model did not return valid JSON');
+        if (attempt >= 3) throw new SarvamError(502, 'Model did not return an acceptable reply');
       }
     },
 

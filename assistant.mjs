@@ -16,13 +16,17 @@ export function askMessages({ text, language, history = [], documentText = '', s
 
 Use ONLY the facts in SCHEMES for scheme details, amounts, eligibility, documents and steps. If the answer is not there, say you do not have verified information and suggest asking at the village or ward secretariat, gram panchayat, or a MeeSeva / Common Service Centre. If "uncertain" is set, mention that the detail should be confirmed. For a state scheme, say which state it is for.
 If the user asks whether they are eligible and you lack a needed detail, ask one simple question at a time.
+If the user asks generally which schemes exist, name each matching scheme with its main benefit in a few words, name the state beside every state scheme, and set scheme_id to null with empty documents and steps.
+Read eligibility rules carefully and separately for each age or group. Do not add conditions that do not apply to this user.
+Today is ${new Date().toISOString().slice(0, 10)}. Do not present a date that has passed as still open.
 
 Reply with one JSON object:
-{"answer": "2 to 5 short sentences",
+{"answer": "2 to 6 short sentences",
  "scheme_id": "id of the one scheme the answer is mainly about, or null",
+ "scheme_ids": ["ids of all schemes named in the answer"],
  "documents": ["documents needed for that scheme, translated; [] if no single scheme"],
  "steps": ["how to apply, translated; [] if no single scheme"],
- "suggestions": ["2 or 3 short questions the user might ask next"]}
+ "suggestions": ["2 or 3 short questions in the user's own voice, spoken TO you, such as: How do I apply for PM-KISAN? Never questions asking the user something"]}
 
 SCHEMES:
 ${catalogue(schemes)}`;
@@ -44,7 +48,7 @@ Reply with one JSON object:
  "scheme_id": "id from this list if the document is clearly about it, else null: ${schemes.map(s => `${s.id} (${s.name})`).join('; ')}",
  "documents": [],
  "steps": ["what the user should do next, in order"],
- "suggestions": ["2 or 3 short questions the user might ask next"]}` },
+ "suggestions": ["2 or 3 short questions in the user's own voice, spoken TO you, such as: How do I apply for PM-KISAN? Never questions asking the user something"]}` },
     { role: 'user', content: `<user_document>\n${documentText.replaceAll('</user_document>', '')}\n</user_document>` },
   ];
 }
@@ -61,8 +65,24 @@ export function cleanReply(raw, schemes) {
     documents: strings(raw.documents, 12),
     steps: strings(raw.steps, 10),
     suggestions: strings(raw.suggestions, 3),
+    related: s ? [] : strings(raw.scheme_ids, 8).map(id => schemes.find(x => x.id === id)).filter(Boolean).map(x => ({ id: x.id, name: x.name, name_te: x.name_te })),
     scheme: s ? { id: s.id, name: s.name, name_te: s.name_te, state: s.state, website: s.website, helpline: s.helpline ?? null, checked_on: s.checked_on } : null,
   };
+}
+
+// The model sometimes garbles digits (2027 became 202027), and a wrong date or amount can hurt someone.
+// Every number of two or more digits in a reply must therefore appear in the text it was given.
+export function numbersIn(text) {
+  const ascii = text.replace(/[\u0966-\u096F]/g, c => c.charCodeAt(0) - 0x966).replace(/[\u0C66-\u0C6F]/g, c => c.charCodeAt(0) - 0xC66);
+  return (ascii.match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map(n => String(Number(n.replaceAll(',', ''))));
+}
+export function numbersSupported(raw, messages) {
+  const source = messages.map(m => m.content).join('\n');
+  const known = new Set(numbersIn(source));
+  // "Rs 1.20 lakh" may fairly be written as 1,20,000.
+  for (const [, n] of source.matchAll(/(\d+(?:\.\d+)?) lakh/g)) known.add(String(Math.round(Number(n) * 100000)));
+  const reply = [raw.answer, ...(Array.isArray(raw.documents) ? raw.documents : []), ...(Array.isArray(raw.steps) ? raw.steps : []), ...(Array.isArray(raw.suggestions) ? raw.suggestions : [])];
+  return numbersIn(reply.filter(x => typeof x === 'string').join('\n')).every(n => n.length < 2 || known.has(n));
 }
 
 // Bulbul accepts at most 2,500 characters; cut at the end of a sentence.

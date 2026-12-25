@@ -4,7 +4,7 @@ import http from 'node:http';
 import { existsSync, readFileSync } from 'node:fs';
 import { createApp } from '../server.mjs';
 import { createSarvam, documentText } from '../sarvam.mjs';
-import { cleanReply, speechText } from '../assistant.mjs';
+import { cleanReply, numbersSupported, speechText } from '../assistant.mjs';
 import { STRINGS } from '../public/strings.js';
 
 const schemes = [{ id: 'pm-kisan', name: 'PM-KISAN', name_te: 'పీఎం కిసాన్', state: 'all', website: 'https://pmkisan.gov.in', helpline: '155261', checked_on: '2026-12-25' }];
@@ -100,6 +100,24 @@ test('limits requests per minute', async t => {
 test('serves every page asset', async t => {
   const { url } = await setup(t, () => [200, {}]);
   for (const p of ['/', '/app.js', '/strings.js', '/style.css', '/icon.svg', '/manifest.webmanifest', '/health']) assert.equal((await fetch(url + p)).status, 200, p);
+});
+
+test('asks again when a number is not in the source', async t => {
+  const { post, seen } = await setup(t, (_, n) => [200, chat(JSON.stringify({ answer: n === 1 ? 'by 15 January 202027' : 'by 15 January 2027' }))]);
+  const r = await post('/api/ask', { text: 'letter', lang: 'en-IN', documentText: 'before 15 January 2027' });
+  assert.equal((await r.json()).answer, 'by 15 January 2027'); assert.equal(seen.length, 2);
+});
+
+test('never shows a reply whose numbers stay wrong', async t => {
+  t.mock.method(console, 'error', () => {});
+  const { post, seen } = await setup(t, () => [200, chat('{"answer":"pay 99999"}')]);
+  assert.equal((await post('/api/ask', { text: 'x', lang: 'en-IN' })).status, 502); assert.equal(seen.length, 4);
+});
+
+test('number check understands commas, lakh and Indian digits', () => {
+  const m = [{ content: 'Rs 1.20 lakh, 6000 a year, 2027' }];
+  assert.ok(numbersSupported({ answer: '₹1,20,000 and 6,000 in ౨౦౨౭ / २०२७' }, m));
+  assert.ok(!numbersSupported({ answer: 'ok', steps: ['pay 7,000'] }, m));
 });
 
 test('helpers', () => {

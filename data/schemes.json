@@ -1,0 +1,676 @@
+[
+  {
+    "id": "pm-kisan",
+    "name": "PM-KISAN (Pradhan Mantri Kisan Samman Nidhi)",
+    "name_te": "పీఎం కిసాన్ సమ్మాన్ నిధి",
+    "category": [
+      "farmers"
+    ],
+    "state": "all",
+    "benefit": "Rs 6,000 a year for each eligible farmer family. It is paid in three instalments of Rs 2,000 into an Aadhaar-linked bank account.",
+    "eligibility": [
+      "Your family owns farm land that can be cultivated.",
+      "The land is in your name in the state land records.",
+      "A family means husband, wife and minor children.",
+      "Your e-KYC is done, your bank account is linked to Aadhaar, and your land record is linked on the PM-KISAN portal.",
+      "If you became the owner after 1 February 2019 by inheritance, because the owner died, you can qualify."
+    ],
+    "not_eligible": [
+      "Institutions that own land.",
+      "Families where any member paid income tax in the last assessment year.",
+      "Families of serving or retired government or public sector employees. Multi-tasking, Class IV and Group D staff are allowed.",
+      "Families of pensioners who get Rs 10,000 or more a month. Multi-tasking, Class IV and Group D staff are allowed.",
+      "Families of present or past holders of constitutional posts, ministers, MPs, MLAs, MLCs, mayors and district panchayat chairpersons.",
+      "Families of practising doctors, engineers, lawyers, chartered accountants and architects registered with professional bodies.",
+      "Tenant farmers who do not own land."
+    ],
+    "documents": [
+      "Aadhaar",
+      "Bank account details",
+      "Land ownership record",
+      "Mobile number"
+    ],
+    "how_to_apply": [
+      "Register on the PM-KISAN portal, in the PM-KISAN mobile app, or at a Common Service Centre (CSC).",
+      "Complete e-KYC by OTP, fingerprint or face.",
+      "The state government checks your details and approves them.",
+      "If you get money you are not eligible for, the government can recover it."
+    ],
+    "helpline": null,
+    "website": "https://pmkisan.gov.in/",
+    "sources": [
+      "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2026/jun/doc2026620898101.pdf",
+      "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2026/mar/doc2026319829701.pdf",
+      "https://fw.pmkisan.gov.in/Documents/Revised%20Operational%20Guidelines%20-%20PM-Kisan%20Scheme.pdf",
+      "https://fw.pmkisan.gov.in/Documents/FAQPMKISAN.pdf"
+    ],
+    "checked_on": "2026-12-25",
+    "uncertain": "Official releases seen only in search results say the 24th instalment was paid on 30 October 2026, and that a Farmer ID is needed for new registrations in 19 states. We could not open those pages or confirm whether Andhra Pradesh and Telangana are among the 19. The rule on land bought after 1 February 2019 comes from 2019 guidelines, which said it would hold for 5 years. We could not confirm the current rule. An early 2019 FAQ mentions a 2 hectare limit, but the revised June 2019 guidelines removed it. Helpline 155261 appears in older official releases in search results. We could not open a current page to confirm it."
+  },
+  {
+    "id": "pmfby-crop-insurance",
+    "name": "PMFBY Crop Insurance (Pradhan Mantri Fasal Bima Yojana)",
+    "name_te": "ప్రధానమంత్రి ఫసల్ బీమా యోజన (పంటల బీమా)",
+    "category": [
+      "farmers"
+    ],
+    "state": "all",
+    "benefit": "Insurance money if an insured crop is lost to drought, flood, cyclone, hail, pests or disease. The farmer pays at most 2% of the insured amount for Kharif food and oilseed crops, 1.5% for Rabi food and oilseed crops, and 5% for commercial and horticultural crops. The government pays the rest of the premium.",
+    "eligibility": [
+      "You grow a crop that the state has notified, in an area the state has notified.",
+      "Tenant farmers and sharecroppers can join if they have the papers the state asks for.",
+      "Farmers with a crop loan and farmers without a loan can both join.",
+      "You must enrol and pay before the last date."
+    ],
+    "not_eligible": [
+      "Crops or areas that the state has not notified.",
+      "Loss from theft, war, riots, carelessness or other preventable causes.",
+      "Loss before sowing or after the crop is removed from the field, except the specific cases the scheme covers."
+    ],
+    "documents": [
+      "Land document, tenancy agreement or sowing certificate, as your state requires",
+      "Ask the bank or CSC for the full list for your state"
+    ],
+    "how_to_apply": [
+      "If you have an active crop loan or Kisan Credit Card, the bank usually deducts the premium. Ask your bank to confirm this.",
+      "If you have no loan, enrol before the last date. In Andhra Pradesh, registration is through banks, CSCs and MeeSeva centres.",
+      "For damage to your own field from hail, landslide, flooding or cloudburst, report it at once, within 72 hours. Call 14447.",
+      "Andhra Pradesh, Rabi 2026-27: news reports give 31 December 2026 as the last date for paddy and mango. The last date for other notified crops was 15 December 2026. Confirm this with your bank or on 14447."
+    ],
+    "helpline": "14447",
+    "website": "https://pmfby.gov.in/",
+    "sources": [
+      "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2026/aug/doc_9735_20260829_18493301.pdf",
+      "https://www.thehansindia.com/news/cities/amaravati/crop-insurance-doubled-not-a-hoax-atchanna-1146216",
+      "https://bhumiai.in/crop-insurance",
+      "https://www.nextias.com/ca/current-affairs/23-12-2026/pmfby-new-risk-coverage"
+    ],
+    "checked_on": "2026-12-25",
+    "uncertain": "Telangana: the scheme does not appear to be running there for Rabi 2026-27. An unofficial site says Telangana was not listed on pmfby.gov.in on 24 December 2026. Ask your Agriculture Extension Officer before paying any premium. The Andhra Pradesh last dates come from a newspaper, and another site gives 31 December without separating crops. The 72-hour rule was read on an unofficial site. Search results show it in the official guidelines too. Unofficial sources say damage by wild animals and flooding of paddy were added from Kharif 2026, but only where the state chose this. We could not confirm which states did."
+  },
+  {
+    "id": "kisan-credit-card",
+    "name": "Kisan Credit Card (KCC)",
+    "name_te": "కిసాన్ క్రెడిట్ కార్డు",
+    "category": [
+      "farmers"
+    ],
+    "state": "all",
+    "benefit": "A bank loan for crops, animal husbandry, dairy and fisheries. This is a loan and must be repaid. Loans up to Rs 2 lakh need no collateral. In 2025-26, short-term loans up to Rs 3 lakh carried 7% interest, or 4% if repaid on time. For only animal husbandry, dairy or fisheries, the limit for this cheaper interest was Rs 2 lakh.",
+    "eligibility": [
+      "Farmers who cultivate their own land.",
+      "Tenant farmers, oral lessees and sharecroppers.",
+      "Farmers in animal husbandry, dairy and fisheries.",
+      "Self-help groups and joint liability groups of these farmers."
+    ],
+    "not_eligible": [],
+    "documents": [
+      "Land record, or tenancy certificate",
+      "For sharecroppers and oral lessees: a certificate from the local administration or panchayat",
+      "Aadhaar, for the cheaper interest rate",
+      "Ask the bank for its full list"
+    ],
+    "how_to_apply": [
+      "Go to a bank that gives farm loans. This can be a commercial bank, regional rural bank, small finance bank or cooperative bank.",
+      "Give your land or tenancy papers and say what you grow or rear.",
+      "The bank decides the loan limit.",
+      "Ask the bank to write down the interest rate and all charges before you sign.",
+      "Insurance is your choice. The bank must have your clear consent to pay a premium from your KCC account."
+    ],
+    "helpline": null,
+    "website": "https://www.rbi.org.in/",
+    "sources": [
+      "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13525",
+      "https://www.rbi.org.in/scripts/FS_PressRelease.aspx?prid=62981",
+      "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13270"
+    ],
+    "checked_on": "2026-12-25",
+    "uncertain": "New RBI rules apply to KCC loans sanctioned from 1 January 2027. Older loans keep the old rules until they end or are renewed. We read the version for rural cooperative banks. The versions for other banks should be similar. The 7% and 4% rates are confirmed only for 2025-26. We found no official order for 2026-27, so ask the bank. The 2025 budget announced a Rs 5 lakh limit for cheaper interest, but the RBI circular of January 2026 still says Rs 3 lakh."
+  },
+  {
+    "id": "ayushman-bharat-pmjay",
+    "name": "Ayushman Bharat PM-JAY, including Vay Vandana card for age 70+",
+    "name_te": "ఆయుష్మాన్ భారత్ పీఎం జన ఆరోగ్య యోజన (70 ఏళ్లు దాటిన వారికి వయ వందన కార్డు)",
+    "category": [
+      "health"
+    ],
+    "state": "all",
+    "benefit": "Free hospital treatment up to Rs 5 lakh a year for an eligible family, in listed hospitals. People aged 70 or above can get a Vay Vandana card with up to Rs 5 lakh a year, whatever their income. If the family is already covered, those aged 70 or above get a separate extra Rs 5 lakh. Seniors in the same family share this amount.",
+    "eligibility": [
+      "Age 70 or above: anyone qualifies. Age is taken from Aadhaar. There is no income limit.",
+      "Below 70: poor families picked under the scheme's list. In villages this includes SC and ST households and landless households that live mainly by manual casual labour.",
+      "It also includes families living in one room with kucha walls and roof, with no adult aged 16 to 59, with no adult man aged 16 to 59, or with a disabled member and no able-bodied adult.",
+      "People living on alms, manual scavenger families, particularly vulnerable tribal groups and freed bonded labourers are included automatically."
+    ],
+    "not_eligible": [
+      "Treatment in hospitals that are not on the PM-JAY list.",
+      "People aged 70+ with CGHS or another government health scheme cannot use both. They must choose one. If they give up the old scheme, they cannot go back."
+    ],
+    "documents": [
+      "Aadhaar",
+      "A current photo",
+      "Mobile number linked to Aadhaar, if you use OTP for e-KYC"
+    ],
+    "how_to_apply": [
+      "Check your name at beneficiary.nha.gov.in, in the Ayushman app, or by calling 14555.",
+      "For the 70+ card, register on the website or in the app with Aadhaar e-KYC.",
+      "You can use the 70+ card from the first day. There is no waiting period.",
+      "Before treatment, check that the hospital is on the list at hem.nha.gov.in/search.",
+      "If a listed hospital refuses, note the hospital, doctor and reason, and call 14555."
+    ],
+    "helpline": "14555 (if not reachable: 1800-111-565)",
+    "website": "https://beneficiary.nha.gov.in/",
+    "sources": [
+      "https://cgrms.nha.gov.in/FAQVayVandana.pdf",
+      "https://dwbdnc.dosje.gov.in/content/health-insurance",
+      "https://warangal.telangana.gov.in/scheme/cheyutha-scheme/"
+    ],
+    "checked_on": "2026-12-25",
+    "uncertain": "The rules for people below 70 come from another central government page, because the PM-JAY pages did not load. States can use their own family lists, so call 14555 to check your family. Telangana also has Rajiv Aarogyasri. A district page says it covers up to Rs 10 lakh. Andhra Pradesh has its own state health scheme. We did not check either in detail. Search results say families of ASHA and Anganwadi workers were added in 2024."
+  },
+  {
+    "id": "pmay-gramin",
+    "name": "PMAY-Gramin (Pradhan Mantri Awaas Yojana - Gramin)",
+    "name_te": "ప్రధానమంత్రి ఆవాస్ యోజన - గ్రామీణ్",
+    "category": [
+      "housing"
+    ],
+    "state": "all",
+    "benefit": "Rs 1.20 lakh to build a pucca house in plain areas, or Rs 1.30 lakh in hilly states and the North East. It is paid in instalments into the bank account. Separate help of Rs 12,000 for a toilet and 90 to 95 days of paid work may also be available.",
+    "eligibility": [
+      "You live in a rural area.",
+      "Your household has no house, or lives in a kucha house of up to two rooms.",
+      "No one in your household owns a pucca house.",
+      "Your household is on the approved list from the government survey, checked by the Gram Sabha."
+    ],
+    "not_eligible": [
+      "Households that own a motorised three-wheeler or four-wheeler, or mechanised three- or four-wheeled farm equipment.",
+      "Households with a Kisan Credit Card limit of Rs 50,000 or more.",
+      "Households with a government employee.",
+      "Households with a registered non-farm business.",
+      "Households where a member earns more than Rs 15,000 a month.",
+      "Households that pay income tax or professional tax.",
+      "Households with 2.5 acres or more of irrigated land and irrigation equipment, or 5 acres or more of unirrigated land."
+    ],
+    "documents": [
+      "Aadhaar",
+      "Bank account linked to Aadhaar",
+      "Job card number, for the paid work days",
+      "Ask the Gram Panchayat for the full list"
+    ],
+    "how_to_apply": [
+      "Ask your Gram Panchayat or Block Development Office if your household is on the Awaas+ 2024 survey list.",
+      "If your name is missing or wrong, ask them how to appeal.",
+      "You can check basic eligibility on the PMAY-G website.",
+      "The money goes only to the bank account. Do not pay anyone to get on the list."
+    ],
+    "helpline": "1800-11-6446 (Monday to Friday, 9:30 am to 6 pm)",
+    "website": "https://pmayg.dord.gov.in/",
+    "sources": [
+      "https://pmayg.dord.gov.in/",
+      "https://pmayg.dord.gov.in/netiayHome/questions.html",
+      "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/sep/doc2025924644801.pdf",
+      "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2024/nov/doc20241119437801.pdf"
+    ],
+    "checked_on": "2026-12-25",
+    "uncertain": "The portal says the Awaas+ 2024 survey is finished, but notices from August and September 2026 gave extra time to Assam, Chhattisgarh and West Bengal. New names may not be accepted now in Andhra Pradesh or Telangana. Ask the Gram Panchayat. The 'not eligible' list is based on the portal's eligibility questions, which do not say outright which answers disqualify you. A 2024 note also lists a refrigerator and landline phone, but the portal's current questions do not. The Rs 1.20 lakh amount is from 2024 and 2025 documents. We found no later change. State housing schemes may add money, but we did not check them. The old website pmayg.nic.in no longer opens."
+  },
+  {
+    "id": "ujjwala-pmuy",
+    "name": "Ujjwala Yojana (PMUY) free LPG connection",
+    "name_te": "ప్రధానమంత్రి ఉజ్వల యోజన",
+    "category": [
+      "women"
+    ],
+    "state": "all",
+    "benefit": "A new LPG gas connection with no deposit for a woman from a poor household. The first refill and a stove are also free. Ujjwala users also get Rs 300 off each 14.2 kg cylinder, paid to the bank account. In 2026-27 this is for only 4 refills a year. It was 9 before.",
+    "eligibility": [
+      "The applicant is a woman aged 18 or above.",
+      "She belongs to a poor household and signs the deprivation declaration.",
+      "No one in the household has an LPG connection from any company."
+    ],
+    "not_eligible": [
+      "Men cannot apply.",
+      "Households that already have an LPG connection. Homes with piped gas cannot get an Ujjwala connection.",
+      "Households where any member earns more than Rs 10,000 a month.",
+      "Households that pay income tax or professional tax, or have a government employee.",
+      "Households with a registered non-farm business.",
+      "Households with a Kisan Credit Card limit above Rs 50,000.",
+      "Households that own a motorised three- or four-wheeler, a fishing boat, or mechanised three- or four-wheeled farm equipment.",
+      "Households with a house of more than 30 square metres carpet area, unless it came from a government scheme.",
+      "Households with more than 2.5 acres of irrigated land and irrigation equipment, or 5 acres or more irrigated for two or more seasons, or 7.5 acres or more with irrigation equipment."
+    ],
+    "documents": [
+      "Aadhaar of the applicant",
+      "Aadhaar of all adult family members",
+      "Ration card or another state document showing family members",
+      "Bank passbook copy or cancelled cheque",
+      "KYC application form",
+      "Deprivation declaration",
+      "Address proof, only if you do not live at your Aadhaar address",
+      "Migrant families can give a self-declaration for address and family"
+    ],
+    "how_to_apply": [
+      "Apply at any LPG distributor (Indane, Bharat Gas or HP Gas) or online through pmuy.gov.in.",
+      "Give the forms and documents.",
+      "Complete Aadhaar fingerprint or biometric check at the distributor.",
+      "You should not pay for the cylinder, regulator, hose, booklet or first refill."
+    ],
+    "helpline": "14438 or 1800-266-6696 (gas leak emergency: 1906)",
+    "website": "https://www.pmuy.gov.in/",
+    "sources": [
+      "https://www.pmuy.gov.in/ujjwala2.html",
+      "https://www.pmuy.gov.in/faq.html",
+      "https://www.pmuy.gov.in/documents/Deprivation_Declaration_for_Poor_Households_English.pdf",
+      "https://theprint.in/economy/govt-says-86-6-ujjwala-households-now-use-lpg-as-primary-fuel-defends-9-to-4-refills-subsidy-cut/2995543/"
+    ],
+    "checked_on": "2026-12-25",
+    "uncertain": "The cut to 4 refills was read in a news report about the government's reply in Parliament. An official release in search results says the same, but we could not open it. We found no official approval for new connections in 2026-27. Ask the distributor if new Ujjwala connections are being given now."
+  },
+  {
+    "id": "pmmvy-maternity-benefit",
+    "name": "PMMVY Maternity Benefit (Pradhan Mantri Matru Vandana Yojana)",
+    "name_te": "ప్రధానమంత్రి మాతృ వందన యోజన",
+    "category": [
+      "women",
+      "health"
+    ],
+    "state": "all",
+    "benefit": "Rs 5,000 for the first child, in two parts: Rs 3,000 and then Rs 2,000. Rs 6,000 for the second child, only if the second child is a girl, paid once after birth.",
+    "eligibility": [
+      "Pregnant women and new mothers, for the first child, or for a second child who is a girl.",
+      "You belong to at least one listed group. Examples: SC or ST, 40% or more disability, BPL ration card, Ayushman Bharat, e-Shram card, PM-KISAN woman farmer, job card holder, or net family income below Rs 8 lakh a year.",
+      "Pregnant or breastfeeding Anganwadi workers, Anganwadi helpers and ASHAs can also qualify.",
+      "First part, Rs 3,000: the pregnancy is registered and you have had at least one check-up within 6 months of your last period.",
+      "Second part, Rs 2,000: the birth is registered and the child has had the first round of vaccines.",
+      "For the second child, you must register during the pregnancy."
+    ],
+    "not_eligible": [
+      "Women with a regular job in the central or state government or a public sector company.",
+      "Women who get similar maternity benefits under any other law."
+    ],
+    "documents": [
+      "Aadhaar",
+      "Mother and Child Protection (MCP) card",
+      "Bank or post office account linked to Aadhaar",
+      "Mobile number",
+      "Proof that you belong to a listed group, such as a BPL card",
+      "Child's birth registration, for payments after birth"
+    ],
+    "how_to_apply": [
+      "Register the pregnancy early at the Anganwadi centre or health centre.",
+      "Ask the Anganwadi or ASHA worker to fill the application.",
+      "You can also apply online at pmmvy.wcd.gov.in or through UMANG.",
+      "Give the birth and vaccine details after delivery."
+    ],
+    "helpline": "14408",
+    "website": "https://pmmvy.wcd.gov.in/",
+    "sources": [
+      "https://wcd.delhi.gov.in/wcd/pradhan-mantri-matru-vandana-yojana-pmmvy",
+      "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/aug/doc2025825619601.pdf"
+    ],
+    "checked_on": "2026-12-25",
+    "uncertain": "The last date to apply is not clear, because sources differ. Apply as early as possible. The detailed conditions come from the Delhi government's page for this central scheme. The central FAQ, seen only in search results, says two check-ups are needed for the first part. We could not open the central portal. We found no 2026 change to the amounts."
+  },
+  {
+    "id": "sukanya-samriddhi-yojana",
+    "name": "Sukanya Samriddhi Yojana",
+    "name_te": "సుకన్య సమృద్ధి యోజన",
+    "category": [
+      "women"
+    ],
+    "state": "all",
+    "benefit": "A savings account for a girl child with government-backed interest of 8.2% a year for October to December 2026. You save your own money. This is not a cash grant. You can deposit Rs 250 to Rs 1.5 lakh a year.",
+    "eligibility": [
+      "The girl is an Indian resident below 10 years of age when the account is opened.",
+      "A parent or legal guardian opens the account.",
+      "One account for each girl, and at most two girls in a family. More are allowed for twins or triplets."
+    ],
+    "not_eligible": [
+      "Girls who are already 10 or older.",
+      "A second account for the same girl."
+    ],
+    "documents": [
+      "Birth certificate of the girl",
+      "Aadhaar number",
+      "PAN card or Form 60",
+      "Account opening form"
+    ],
+    "how_to_apply": [
+      "Go to a post office or an authorised bank.",
+      "Fill the form and deposit at least Rs 250.",
+      "Deposit at least Rs 250 every year, for up to 15 years.",
+      "Up to half the balance can be taken out for education after she turns 18 or passes 10th class.",
+      "The account matures 21 years after opening. It can be closed early for her marriage after she is 18, but not in the first 5 years."
+    ],
+    "helpline": null,
+    "website": "https://www.nsiindia.gov.in/",
+    "sources": [
+      "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2026/jan/doc2026121762801.pdf",
+      "https://indianbank.bank.in/departments/interest-rates-for-small-savings-schemes/"
+    ],
+    "checked_on": "2026-12-25",
+    "uncertain": "The interest rate is reviewed every three months. The 8.2% rate is confirmed only up to 31 December 2026, from a public sector bank's page. Check the rate from 1 January 2027. The official website could not be opened to check it."
+  },
+  {
+    "id": "ignoaps-old-age-pension",
+    "name": "Central Old Age Pension (IGNOAPS, renamed Pradhan Mantri Vridhavastha Pension Yojana)",
+    "name_te": "ఇందిరా గాంధీ జాతీయ వృద్ధాప్య పింఛను (కొత్త పేరు: ప్రధానమంత్రి వృద్ధావస్థ పెన్షన్ యోజన)",
+    "category": [
+      "pension"
+    ],
+    "state": "all",
+    "benefit": "The central government gives Rs 200 a month for ages 60 to 79, and Rs 500 a month for age 80 and above. States usually add their own money. In Andhra Pradesh see NTR Bharosa. In Telangana see Cheyutha.",
+    "eligibility": [
+      "You are 60 or older.",
+      "Your household is below the poverty line (BPL)."
+    ],
+    "not_eligible": [
+      "People below 60.",
+      "Households that are not below the poverty line."
+    ],
+    "documents": [
+      "Age proof",
+      "BPL or income proof",
+      "Address proof",
+      "Bank or post office account details"
+    ],
+    "how_to_apply": [
+      "In a village, ask at the Gram Panchayat. In a town, ask at the municipal office.",
+      "In Andhra Pradesh, ask for NTR Bharosa pension. In Telangana, ask for Cheyutha pension.",
+      "Your state decides the form and the documents."
+    ],
+    "helpline": null,
+    "website": "https://nsap.dord.gov.in/",
+    "sources": [
+      "https://nsap.dord.gov.in/",
+      "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc2025117686801.pdf",
+      "https://www.manoramayearbook.in/current-affairs/india/2026/10/15/nsap-renamed-to-pradhan-mantri-samajik-sahayata-yojana.html",
+      "https://www.onmanorama.com/upsc/current-affairs/2026/10/16/govt-renames-nsap-to-pradhan-mantri-samajik-sahayata-yojana.amp.html",
+      "https://srinagar.nic.in/scheme/ignoaps/"
+    ],
+    "checked_on": "2026-12-25",
+    "uncertain": "The scheme was renamed in October 2026. The new name is on the official portal. News reports say the old age amounts did not change. Only the disability pension went up, to Rs 375 and Rs 625, with a lower limit of 40% disability, and states get time to start this. The document list is from another state's district page, so your state may ask for different papers. The number of central pensions for each state is limited."
+  },
+  {
+    "id": "atal-pension-yojana",
+    "name": "Atal Pension Yojana (APY)",
+    "name_te": "అటల్ పెన్షన్ యోజన",
+    "category": [
+      "pension"
+    ],
+    "state": "all",
+    "benefit": "A guaranteed pension of Rs 1,000, 2,000, 3,000, 4,000 or 5,000 a month after age 60. You must pay a contribution regularly until 60. After you die, your husband or wife gets the same pension. After both die, the nominee gets the saved amount.",
+    "eligibility": [
+      "You are an Indian citizen aged 18 to 40.",
+      "You have a savings account in a bank or post office."
+    ],
+    "not_eligible": [
+      "People who pay or have paid income tax. This rule applies to anyone joining from 1 October 2022.",
+      "People above 40 or below 18.",
+      "A person who already has an APY account."
+    ],
+    "documents": [
+      "Bank or post office savings account",
+      "Nominee details",
+      "Aadhaar (can be given later)",
+      "Mobile number"
+    ],
+    "how_to_apply": [
+      "Go to the bank or post office where you have a savings account. You can also join online through e-APY.",
+      "Choose the pension amount you want.",
+      "The contribution is taken from your account every month, three months or six months. Keep enough balance.",
+      "If you miss a payment, you pay a small extra charge of Re 1 for every Rs 100 for each month of delay.",
+      "If you leave before 60, you get back your own money and what it earned, less charges."
+    ],
+    "helpline": "1800-110-069 (existing members: 1800-889-1030)",
+    "website": "https://www.pfrda.org.in/",
+    "sources": [
+      "https://www.pfrda.org.in/web/pfrda/w/faqs/atal-pension-yojana"
+    ],
+    "checked_on": "2026-12-25",
+    "uncertain": "The official FAQ page says you must not be a taxpayer on the date you apply. Other official text in search results says 'is or has been' a taxpayer, so people who paid income tax in the past should ask the bank first. Search results say the Cabinet extended the scheme to 2030-31 in January 2026. We could not open that page."
+  },
+  {
+    "id": "vb-g-ram-g-rural-jobs",
+    "name": "Rural Job Guarantee: VB-G RAM G (replaced MGNREGA)",
+    "name_te": "వీబీ-జీ రామ్ జీ గ్రామీణ ఉపాధి హామీ పథకం (పాత పేరు: ఉపాధి హామీ పథకం, MGNREGA)",
+    "category": [
+      "work"
+    ],
+    "state": "all",
+    "benefit": "Up to 125 days of paid manual work in a financial year for each rural household. The old scheme gave 100 days. The daily wage from 1 July 2026 is Rs 312 in Andhra Pradesh and Rs 308 in Telangana. If work is not given within 15 days of asking, you can claim an unemployment allowance.",
+    "eligibility": [
+      "You live in a rural area.",
+      "Adult members of your household are willing to do unskilled manual work."
+    ],
+    "not_eligible": [
+      "People below 18.",
+      "Households in towns and cities."
+    ],
+    "documents": [
+      "Existing job card with e-KYC done (still valid until the new card comes)",
+      "If you have no card: names, ages and address of household members",
+      "Bank or post office account"
+    ],
+    "how_to_apply": [
+      "If you have a job card, complete your e-KYC. Work cannot be refused only because e-KYC is pending.",
+      "If you have no card, apply at the Gram Panchayat for a Gramin Rozgar Guarantee Card.",
+      "Ask for work at the Gram Panchayat. You can ask by speaking, in writing on Form 6, or online.",
+      "Ask for a dated receipt.",
+      "Wages should come weekly, or at most within 15 days after the muster roll closes. You can claim compensation for delay.",
+      "If the work is more than 5 km away, you get 10% extra."
+    ],
+    "helpline": null,
+    "website": "https://vbgramg.dord.gov.in/",
+    "sources": [
+      "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2026/may/doc2026511867601.pdf",
+      "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2026/may/doc2026511867701.pdf",
+      "https://vbgramg.dord.gov.in/",
+      "https://nrega.dord.gov.in/",
+      "https://www.deccanchronicle.com/southern-states/telangana/ap-telangana-get-312-and-308-daily-wages-under-new-rural-employment-scheme-1967536",
+      "https://www.siasat.com/centre-notifies-rs-308-day-wages-for-telangana-under-vb-g-ram-g-3499559/"
+    ],
+    "checked_on": "2026-12-25",
+    "uncertain": "MGNREGA was repealed on 1 July 2026 and replaced by this law. Work stops for up to 60 days a year in the busy sowing and harvest seasons. We could not find the dates for Andhra Pradesh or Telangana. The wage rates come from two newspapers that cite the government notification. We found no helpline for workers. The website lists 011-23384707 only for technical support."
+  },
+  {
+    "id": "ntr-bharosa-pension",
+    "name": "NTR Bharosa Pension",
+    "name_te": "ఎన్టీఆర్ భరోసా పింఛను",
+    "category": [
+      "pension",
+      "women",
+      "health"
+    ],
+    "state": "Andhra Pradesh",
+    "benefit": "A monthly pension from the Andhra Pradesh government. Rs 4,000 for old age, widows, single women, weavers, toddy tappers, fishermen, traditional cobblers, transgender persons, Dappu artists and people on HIV treatment (ART). Rs 6,000 for persons with disability and multi-deformity leprosy. Rs 10,000 for listed serious illnesses such as kidney disease on dialysis, thalassemia, sickle cell disease and severe haemophilia. Rs 15,000 for people confined to a wheelchair or bed by paralysis, and for severe muscular dystrophy cases and accident victims.",
+    "eligibility": [
+      "You live in Andhra Pradesh and your household is below the poverty line with a white ration card.",
+      "You do not get any other pension.",
+      "Old age: 60 or older.",
+      "Widow: 18 or older.",
+      "Disability: 40% or more, at any age.",
+      "Weavers and fishermen: 50 or older. Dappu artists: above 50. Traditional cobblers: above 40.",
+      "Transgender persons: 18 or older.",
+      "Single women: above 35 if separated for more than one year. If unmarried, 30 or older in villages and 35 or older in towns, with no family support."
+    ],
+    "not_eligible": [
+      "Government or public sector employees and government pensioners.",
+      "Income tax payers.",
+      "Families with more than 2.5 acres of wet land, or 5 acres of dry land, or more than 5 acres in total. ST households in scheduled areas are exempt.",
+      "Car owners.",
+      "Outsourced employees and private employees with a monthly salary."
+    ],
+    "documents": [
+      "Aadhaar card",
+      "Rice card or income certificate",
+      "Widow: husband's death certificate and Aadhaar number",
+      "Disability: SADAREM certificate showing 40% or more",
+      "Single woman: divorce decree, or non-marriage certificate from the Tahsildar",
+      "Weavers, fishermen, toddy tappers, Dappu artists, cobblers: certificate from the concerned department",
+      "Transgender: certificate from the District Medical Board"
+    ],
+    "how_to_apply": [
+      "Apply at your Swarna Grama or Swarna Wardu office (village or ward secretariat).",
+      "Ask first if new applications are open. The last window we found was 7 to 16 September 2026.",
+      "Get the printed acknowledgement.",
+      "Staff will visit your home to check.",
+      "If rejected, ask for the written reason.",
+      "The pension starts from the month it is sanctioned. There is no back payment."
+    ],
+    "helpline": "0866-2410017 (pension office, Vijayawada)",
+    "website": "https://sspensions.ap.gov.in/",
+    "sources": [
+      "https://sspensions.ap.gov.in/SSP/Documents/GO%20MS%2043%2013.06.2024.pdf",
+      "https://sspensions.ap.gov.in/SSP/Downloads/Memo%20No.%203407491_New%20pension%20sanction%20guidelines_Signed.pdf",
+      "https://sspensions.ap.gov.in/SSP/Home/About",
+      "https://sspensions.ap.gov.in/SSP",
+      "https://eluru.ap.gov.in/scheme/ntr-bharosa-pension-scheme/"
+    ],
+    "checked_on": "2026-12-25",
+    "uncertain": "We found no notice of an application window after 16 September 2026. For fully disabled persons, the 2024 government order says Rs 15,000, but parts of the official websites say Rs 10,000. We followed the order. The eligibility rules come from an official page that still shows old pension amounts, so the income, land and age rules may have changed."
+  },
+  {
+    "id": "annadata-sukhibhava",
+    "name": "Annadata Sukhibhava - PM KISAN",
+    "name_te": "అన్నదాత సుఖీభవ",
+    "category": [
+      "farmers"
+    ],
+    "state": "Andhra Pradesh",
+    "benefit": "Rs 20,000 a year for a farmer family that owns land. This is Rs 14,000 from the state and Rs 6,000 from PM-KISAN. It is paid in instalments. In 2026-27, Rs 7,000 was paid in June 2026 and the second instalment was paid at the end of October 2026.",
+    "eligibility": [
+      "Farmer families in Andhra Pradesh.",
+      "Tenant farmers are included in the scheme. News and other sites say they need a Crop Cultivator Rights Card (CCRC)."
+    ],
+    "not_eligible": [
+      "Unofficial sites say income tax payers and government employees are not eligible. Confirm at the Rythu Seva Kendra."
+    ],
+    "documents": [
+      "Aadhaar",
+      "Land record or pattadar passbook",
+      "Bank account linked to Aadhaar",
+      "For tenants: Crop Cultivator Rights Card (CCRC)"
+    ],
+    "how_to_apply": [
+      "Go to your Rythu Seva Kendra and ask if your name is on the eligible list.",
+      "Check 'Know Your Status' on the official website with your Aadhaar number.",
+      "You can also send your Aadhaar number to Mana Mitra WhatsApp, 9552300009.",
+      "If your name is missing, give a complaint with your papers at the Rythu Seva Kendra."
+    ],
+    "helpline": "155251",
+    "website": "https://annadathasukhibhava.ap.gov.in/",
+    "sources": [
+      "https://www.apsdps.ap.gov.in/assets/documents/publications/socio-economic-survey-2024-25.pdf",
+      "https://newsonair.gov.in/andhra-pradesh-3125-crore-rupees-credited-to-46-85-lakh-farmers-under-pm-kisan-annadata-sukhibhava-scheme/",
+      "https://www.thehansindia.com/news/cities/amaravati/rs-2234-cr-funds-credited-to-farmers-accounts-1137604",
+      "https://www.thehansindia.com/andhra-pradesh/farmers-told-to-check-their-eligibility-for-annadata-sukhibhava-989660",
+      "https://www.egovtschemes.com/annadata-sukhibhava/"
+    ],
+    "checked_on": "2026-12-25",
+    "uncertain": "The official website did not open and we did not find the government order. The yearly amount and tenant coverage come from a state government survey. The 'not eligible' rules, documents and CCRC condition come from unofficial sites that disagree on land and income limits. The helpline and WhatsApp number come from a July 2025 newspaper report quoting the agriculture department. Another site gives 1902. The date of the last 2026-27 instalment is not confirmed."
+  },
+  {
+    "id": "rythu-bharosa-telangana",
+    "name": "Rythu Bharosa",
+    "name_te": "రైతు భరోసా",
+    "category": [
+      "farmers"
+    ],
+    "state": "Telangana",
+    "benefit": "Rs 12,000 an acre each year for farm land that can be cultivated. It is Rs 6,000 an acre for each season (Vanakalam and Yasangi), paid to the bank account. In practice, payments have often been late or given only up to a certain number of acres.",
+    "eligibility": [
+      "You own farm land in Telangana that can be cultivated.",
+      "The land is recorded in your name on the Bhu Bharati portal.",
+      "People with forest rights (ROFR) pattas also qualify."
+    ],
+    "not_eligible": [
+      "Land that is not used for farming, such as house plots, layouts and industrial land."
+    ],
+    "documents": [
+      "Pattadar passbook",
+      "Aadhaar card",
+      "Bank passbook"
+    ],
+    "how_to_apply": [
+      "Go to your Mandal Agriculture Office with these documents.",
+      "Check that your land, bank account and mobile number are recorded correctly.",
+      "Ask there if your payment for this season has been released."
+    ],
+    "helpline": null,
+    "website": "https://rythubharosa.telangana.gov.in/",
+    "sources": [
+      "https://mulugu.telangana.gov.in/scheme/rythu-bharosa-agriculture-support/",
+      "https://peddapalli.telangana.gov.in/scheme/rythu-bharosa/",
+      "https://kamareddy.telangana.gov.in/scheme/rythu-bharosa/",
+      "https://cdnbbsr.s3waas.gov.in/s3814a9c18f5abff398787c9cfcbf3d80c/uploads/2025/06/2025062373.pdf",
+      "https://www.siasat.com/rs-7750-cr-rythu-bharosa-funds-deposited-in-farmers-accounts-3501436/amp/",
+      "https://telanganatoday.com/uncertainty-looms-over-rythu-bharosa-disbursement",
+      "https://krishicenter.com/2026/12/07/telangana-rythu-bharosa-12000-per-acre/"
+    ],
+    "checked_on": "2026-12-25",
+    "uncertain": "Yasangi 2026-27: we found no announced payment date. Do not trust exact dates on social media. Vanakalam 2026 money was paid from 30 June 2026, and news reports mention land up to about 8 acres. Tenant farmers: some district websites say registered tenants qualify, but an unofficial site says the January 2025 order names only pattadars and ROFR patta holders. Ask the Mandal Agriculture Office. We found no confirmed helpline."
+  },
+  {
+    "id": "cheyutha-pension-telangana",
+    "name": "Cheyutha Pension (earlier called Aasara)",
+    "name_te": "చేయూత పింఛను (పాత పేరు: ఆసరా)",
+    "category": [
+      "pension",
+      "women",
+      "health"
+    ],
+    "state": "Telangana",
+    "benefit": "A monthly pension from the Telangana government. Rs 2,016 for most groups and Rs 4,016 for persons with disability. The government promised to raise these to Rs 4,000 and Rs 6,000, but news reports from December 2026 show the higher amounts are not being paid yet.",
+    "eligibility": [
+      "Your household income is below Rs 1.5 lakh a year in villages, or Rs 2 lakh in towns.",
+      "Old age: 57 or older.",
+      "Widows: 18 or older.",
+      "Persons with disability: any age.",
+      "Toddy tappers and weavers: above 50.",
+      "Single women: above 18.",
+      "HIV, filaria and dialysis patients: any age.",
+      "Beedi workers: 18 to 50. Beedi thekadars: above 18."
+    ],
+    "not_eligible": [
+      "Households with more than 3 acres of wet or irrigated land, or 7.5 acres of dry land.",
+      "People whose children have government, public sector, private, outsourced or contract jobs.",
+      "People whose children are doctors, contractors, professionals or self-employed.",
+      "Owners of large businesses such as rice mills, oil mills, petrol pumps or shops.",
+      "People who already get a government or freedom fighter pension.",
+      "Owners of four-wheelers or bigger vehicles."
+    ],
+    "documents": [
+      "Aadhaar card or voter card",
+      "Ration card",
+      "Income certificate",
+      "Age proof",
+      "Widow: husband's death certificate",
+      "Disability: SADAREM or UDID certificate",
+      "Toddy tappers and weavers: society membership",
+      "HIV, dialysis and filaria patients: treatment certificate",
+      "Beedi workers: EPF registration",
+      "Beedi thekadars: licence from the Labour Department",
+      "Single women: certificate from the Tahsildar"
+    ],
+    "how_to_apply": [
+      "In a village, ask at the Gram Panchayat or the MPDO office. In a town, ask at the municipal office.",
+      "Ask first if new applications are being accepted for your group.",
+      "Officials check the application and the District Collector approves it.",
+      "If you already applied and gave your papers, you do not need to apply again. Ask for the status."
+    ],
+    "helpline": null,
+    "website": "https://cheyutha.telangana.gov.in/",
+    "sources": [
+      "https://tslsa.telangana.gov.in/pdf/poverty-alleviation-govt-schemes.pdf",
+      "https://warangal.telangana.gov.in/scheme/cheyutha-scheme/",
+      "https://telanganatoday.com/telangana-leaves-four-categories-out-of-new-cheyutha-pension-enrolment",
+      "https://www.thehansindia.com/news/cities/hyderabad/telangana-government-clears-45-lakh-new-cheyutha-pensions-1141550",
+      "https://www.thehansindia.com/telangana/government-committed-to-dignity-and-welfare-of-persons-with-disabilities-adluri-1148445",
+      "https://www.deccanchronicle.com/amp/southern-states/telangana/elderly-widows-single-women-hopeful-of-higher-pension-after-new-cheyutha-2009824"
+    ],
+    "checked_on": "2026-12-25",
+    "uncertain": "Official pages disagree on the amount. A July 2025 state document says Rs 2,016 and Rs 4,016. The Warangal district website says Rs 4,000 and Rs 6,000. December 2026 news supports the lower amounts. An August 2026 news report says new applications were not being accepted for old age, HIV patients, beedi workers and beedi thekadars. We could not confirm if this has changed. About 4.5 lakh new pensions were sanctioned in November 2026."
+  }
+]
