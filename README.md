@@ -29,9 +29,9 @@ Browsers allow the microphone only on `localhost` or HTTPS, so testing on a phon
 - `sarvam.mjs`: Sarvam API client.
 - `assistant.mjs`: prompts and reply checks.
 - `data/schemes.json`: the scheme facts, each with its sources and the date it was checked.
-- `public/`: the web app.
+- `public/`: the web app. `voice.js` ends the recording about 2 seconds after the speaker stops.
 
-The model is told to use only the facts in `data/schemes.json`. Official links and helplines are taken directly from that file, not from the model. Every number of two or more digits in a reply must also appear in the source text; otherwise the server asks the model again, because it sometimes garbles dates and amounts.
+For the schemes in `data/schemes.json`, the model is told to use only those facts. Other questions, such as ration cards, get general guidance that is labelled and spoken as unverified. Official links and helplines are taken directly from that file, not from the model. Every number of two or more digits in a reply must also appear in the source text; otherwise the server asks the model again, because it sometimes garbles dates and amounts.
 
 ## Limits
 

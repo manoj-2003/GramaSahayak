@@ -5,6 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createApp } from '../server.mjs';
 import { createSarvam, documentText } from '../sarvam.mjs';
 import { cleanReply, numbersSupported, speechText } from '../assistant.mjs';
+import { speechState } from '../public/voice.js';
 import { STRINGS } from '../public/strings.js';
 
 const schemes = [{ id: 'pm-kisan', name: 'PM-KISAN', name_te: 'పీఎం కిసాన్', state: 'all', website: 'https://pmkisan.gov.in', helpline: '155261', checked_on: '2026-12-25' }];
@@ -99,7 +100,7 @@ test('limits requests per minute', async t => {
 
 test('serves every page asset', async t => {
   const { url } = await setup(t, () => [200, {}]);
-  for (const p of ['/', '/app.js', '/strings.js', '/style.css', '/icon.svg', '/manifest.webmanifest', '/health']) assert.equal((await fetch(url + p)).status, 200, p);
+  for (const p of ['/', '/app.js', '/strings.js', '/voice.js', '/style.css', '/icon.svg', '/manifest.webmanifest', '/health']) assert.equal((await fetch(url + p)).status, 200, p);
 });
 
 test('asks again when a number is not in the source', async t => {
@@ -118,6 +119,22 @@ test('number check understands commas, lakh and Indian digits', () => {
   const m = [{ content: 'Rs 1.20 lakh, 6000 a year, 2027' }];
   assert.ok(numbersSupported({ answer: '₹1,20,000 and 6,000 in ౨౦౨౭ / २०२७' }, m));
   assert.ok(!numbersSupported({ answer: 'ok', steps: ['pay 7,000'] }, m));
+});
+
+test('recording stops after the speaker pauses, not before', () => {
+  const n = (v, count) => Array(count).fill(v);
+  assert.equal(speechState([...n(0.002, 10), ...n(0.1, 20), ...n(0.002, 10)]).done, false); // short pause
+  assert.equal(speechState([...n(0.002, 10), ...n(0.1, 20), ...n(0.002, 23)]).done, true);
+  assert.equal(speechState([...n(0.02, 10), ...n(0.15, 20), ...n(0.02, 23)]).done, true); // noisy room
+  assert.equal(speechState(n(0.003, 100)).done, false); // nobody has spoken yet
+  assert.equal(speechState(n(0, 41)).silentMic, true);
+});
+
+test('general answers are marked unverified and odd-case ids still match', () => {
+  assert.equal(cleanReply({ answer: 'x', verified: true }, schemes).verified, false);
+  assert.equal(cleanReply({ answer: 'x', verified: true, scheme_id: 'pm-kisan' }, schemes).verified, true);
+  assert.equal(cleanReply({ answer: 'x' }, schemes, true).verified, true);
+  assert.equal(cleanReply({ answer: 'x', scheme_id: 'PM-Kisan' }, schemes).scheme.id, 'pm-kisan');
 });
 
 test('helpers', () => {

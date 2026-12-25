@@ -9,6 +9,7 @@ const PUBLIC = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/strings.js': ['strings.js', 'text/javascript; charset=utf-8'],
+  '/voice.js': ['voice.js', 'text/javascript; charset=utf-8'],
   '/style.css': ['style.css', 'text/css; charset=utf-8'],
   '/icon.svg': ['icon.svg', 'image/svg+xml'],
   '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'],
@@ -41,9 +42,9 @@ const language = v => { if (!Object.hasOwn(LANGUAGES, v)) throw new HttpError(40
 const text = (v, max) => { if (typeof v !== 'string' || !v.trim() || v.length > max) throw new HttpError(400, 'bad_text'); return v.trim(); };
 
 export function createApp({ sarvam, schemes, trustProxy = false, perMinute = 40 }) {
-  async function reply(messages) {
+  async function reply(messages, fromDocument = false) {
     const raw = await sarvam.chatJson(messages, r => cleanReply(r, schemes) && numbersSupported(r, messages));
-    return cleanReply(raw, schemes);
+    return cleanReply(raw, schemes, fromDocument);
   }
   const hits = new Map();
   function limit(req) {
@@ -80,7 +81,7 @@ export function createApp({ sarvam, schemes, trustProxy = false, perMinute = 40 
       const lang = language(url.searchParams.get('lang'));
       const documentText = (await sarvam.readDocument(await body(req, 10_000_000), type, lang)).slice(0, 12000);
       if (!documentText) throw new HttpError(422, 'unreadable');
-      return { ...await reply(documentMessages({ documentText, language: lang, schemes })), documentText };
+      return { ...await reply(documentMessages({ documentText, language: lang, schemes }), true), documentText };
     },
     async '/api/speak'(req) {
       const b = await json(req);

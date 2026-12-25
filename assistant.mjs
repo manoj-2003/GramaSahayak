@@ -14,7 +14,13 @@ function catalogue(schemes) {
 export function askMessages({ text, language, history = [], documentText = '', schemes }) {
   const system = `${RULES(LANGUAGES[language])}
 
-Use ONLY the facts in SCHEMES for scheme details, amounts, eligibility, documents and steps. If the answer is not there, say you do not have verified information and suggest asking at the village or ward secretariat, gram panchayat, or a MeeSeva / Common Service Centre. If "uncertain" is set, mention that the detail should be confirmed. For a state scheme, say which state it is for.
+Answer the exact question the user asked, in the first sentence. Then add only what helps with that question. The question comes from speech recognition, so allow for misheard or misspelled words and work out the likely meaning. If you truly cannot tell what is meant, ask one short question back.
+For the schemes in SCHEMES, use ONLY those facts for amounts, eligibility, documents and steps, and set "verified" to true. Always say the scheme's name and its main amount, and fill scheme_id (or scheme_ids when there are several).
+Never tell the user they are eligible or qualify from age or one detail alone. Say they may be able to get it, and name the main conditions still to check, such as income, BPL list or land.
+If the user asks for a loan but the matching scheme is a grant, or the other way round, say so.
+For any other government service or scheme (for example a ration card, an income certificate or a sewing machine scheme), set "verified" to false and give careful general guidance: what it is for, which office usually handles it, and what papers are commonly asked for. Do not state amounts, dates, phone numbers or websites, and do not claim that a scheme is open now. If you do not know it, say so.
+If the question has nothing to do with government services, set "verified" to false, reply briefly and say what you can help with.
+If "uncertain" is set, mention that the detail should be confirmed. For a state scheme, say which state it is for.
 If the user asks whether they are eligible and you lack a needed detail, ask one simple question at a time.
 If the user asks generally which schemes exist, name each matching scheme with its main benefit in a few words, name the state beside every state scheme, and set scheme_id to null with empty documents and steps.
 Read eligibility rules carefully and separately for each age or group. Do not add conditions that do not apply to this user.
@@ -22,6 +28,7 @@ Today is ${new Date().toISOString().slice(0, 10)}. Do not present a date that ha
 
 Reply with one JSON object:
 {"answer": "2 to 6 short sentences",
+ "verified": true or false,
  "scheme_id": "id of the one scheme the answer is mainly about, or null",
  "scheme_ids": ["ids of all schemes named in the answer"],
  "documents": ["documents needed for that scheme, translated; [] if no single scheme"],
@@ -56,16 +63,20 @@ Reply with one JSON object:
 const strings = (v, max) => (Array.isArray(v) ? v : []).filter(x => typeof x === 'string' && x.trim()).map(x => x.trim()).slice(0, max);
 
 // The official link and helpline come from our data, so the model cannot invent them.
-export function cleanReply(raw, schemes) {
+export function cleanReply(raw, schemes, fromDocument = false) {
   const answer = typeof raw.answer === 'string' ? raw.answer.trim() : '';
   if (!answer) return null;
-  const s = schemes.find(x => x.id === raw.scheme_id);
+  const find = id => schemes.find(x => x.id === String(id).toLowerCase());
+  const s = find(raw.scheme_id);
+  const related = s ? [] : strings(raw.scheme_ids, 8).map(find).filter(Boolean).map(x => ({ id: x.id, name: x.name, name_te: x.name_te }));
   return {
     answer,
     documents: strings(raw.documents, 12),
     steps: strings(raw.steps, 10),
     suggestions: strings(raw.suggestions, 3),
-    related: s ? [] : strings(raw.scheme_ids, 8).map(id => schemes.find(x => x.id === id)).filter(Boolean).map(x => ({ id: x.id, name: x.name, name_te: x.name_te })),
+    // Only answers tied to our checked data, or to the user's own document, count as verified.
+    verified: fromDocument || (raw.verified !== false && Boolean(s || related.length)),
+    related,
     scheme: s ? { id: s.id, name: s.name, name_te: s.name_te, state: s.state, website: s.website, helpline: s.helpline ?? null, checked_on: s.checked_on } : null,
   };
 }

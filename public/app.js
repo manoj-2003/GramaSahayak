@@ -1,4 +1,5 @@
 import { STRINGS } from './strings.js';
+import { STEP_MS, speechState } from './voice.js';
 const $ = id => document.getElementById(id);
 const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
 const player = new Audio();
@@ -41,11 +42,15 @@ async function speak(text) {
   } catch (e) { if (e.name !== 'NotAllowedError' && e.name !== 'AbortError') fail(e); }
 }
 
+// People who cannot read must hear the warning too.
+const aloud = r => r.verified ? r.answer : `${r.answer} ${t('unverified')}`;
+
 function chip(label, onClick) { const b = el('button', label, 'chip'); b.type = 'button'; b.onclick = onClick; return b; }
 function card(r) {
   const c = el('article', '', 'card');
   if (r.scheme) c.append(el('h2', lang === 'te-IN' ? r.scheme.name_te || r.scheme.name : r.scheme.name));
-  c.append(el('p', r.answer), chip('🔊 ' + t('listen'), () => { unlock(); speak(r.answer); }));
+  if (!r.verified) c.append(el('p', t('unverified'), 'note unsure'));
+  c.append(el('p', r.answer), chip('🔊 ' + t('listen'), () => { unlock(); speak(aloud(r)); }));
   for (const [key, items, tag] of [['docs', r.documents, 'ul'], ['steps', r.steps, 'ol']]) if (items.length) {
     const list = el(tag); items.forEach(i => list.append(el('li', i))); c.append(el('h3', t(key)), list);
   }
@@ -69,7 +74,9 @@ async function exchange(question, waiting, work) {
   busy = true; const mine = session;
   unlock(); show('chat');
   const wait = el('p', t(waiting), 'note');
-  const mineEl = el('p', question, 'me');
+  // Tapping a question puts it in the text box, so a misheard word can be corrected.
+  const mineEl = el('button', question + (waiting === 'thinking' ? ' ✎' : ''), 'me');
+  if (waiting === 'thinking') { mineEl.setAttribute('aria-label', `${t('edit')}: ${question}`); mineEl.onclick = () => { $('text').value = question; $('text').focus(); }; }
   $('log').append(mineEl, wait); wait.scrollIntoView({ block: 'end' });
   try {
     const r = await work();
@@ -77,7 +84,7 @@ async function exchange(question, waiting, work) {
     history.push({ role: 'user', text: question }, { role: 'assistant', text: (r.scheme ? `[${r.scheme.name}] ` : '') + r.answer });
     history = history.slice(-6);
     wait.replaceWith(card(r)); mineEl.scrollIntoView({ block: 'start', behavior: 'smooth' });
-    speak(r.answer);
+    speak(aloud(r));
   } catch (e) { wait.remove(); if (mine === session) fail(e); } finally { if (mine === session) busy = false; }
 }
 const ask = text => exchange(text, 'thinking', async () => (await post('/api/ask', { text, lang, history, documentText })).json());
@@ -85,18 +92,32 @@ const ask = text => exchange(text, 'thinking', async () => (await post('/api/ask
 async function record() {
   if (busy || recorder) return;
   unlock();
+  const audio = new AudioContext(); // must be created during the tap
   let stream;
   busy = true; const mine = session;
-  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
-  catch { if (mine === session) { busy = false; toast(t('noMic')); } return; }
-  if (mine !== session) { stream.getTracks().forEach(x => x.stop()); return; }
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+  catch { audio.close(); if (mine === session) { busy = false; toast(t('noMic')); } return; }
+  if (mine !== session) { audio.close(); stream.getTracks().forEach(x => x.stop()); return; }
   busy = false; player.pause();
   const chunks = [], rec = recorder = new MediaRecorder(stream);
   const timer = setTimeout(() => rec.state === 'recording' && rec.stop(), 27000); // Sarvam's limit is 30 seconds
+  const meter = audio.createAnalyser(), wave = new Float32Array(meter.fftSize), levels = [];
+  audio.createMediaStreamSource(stream).connect(meter);
+  let silentMic = false;
+  const watch = setInterval(() => {
+    if (audio.state !== 'running') { audio.resume().catch(() => {}); return; }
+    meter.getFloatTimeDomainData(wave);
+    const level = Math.sqrt(wave.reduce((sum, x) => sum + x * x, 0) / wave.length);
+    levels.push(level); $('level').style.setProperty('--v', Math.min(1, level * 8).toFixed(2));
+    const s = speechState(levels);
+    silentMic = s.silentMic;
+    if ((s.done || silentMic) && rec.state === 'recording') rec.stop();
+  }, STEP_MS);
   rec.ondataavailable = e => chunks.push(e.data);
   rec.onstop = async () => {
-    clearTimeout(timer); stream.getTracks().forEach(x => x.stop()); recorder = null;
+    clearTimeout(timer); clearInterval(watch); audio.close(); stream.getTracks().forEach(x => x.stop()); recorder = null;
     if (mine !== session) return;
+    if (silentMic) { show(history.length ? 'chat' : 'home'); toast(t('silentMic')); return; }
     busy = true; $('listen').querySelector('h1').textContent = t('thinking'); $('stop').hidden = true;
     try {
       const type = rec.mimeType || 'audio/webm';
