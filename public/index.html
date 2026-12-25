@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2e7d4f">
+<title>GramaSahayak</title>
+<link rel="icon" href="/icon.svg">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<svg hidden><symbol id="mic" viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="12" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8.5 22h7"/></symbol></svg>
+<header>
+  <button id="back" hidden data-label="back">←</button>
+  <strong>GramaSahayak</strong>
+  <select id="lang" aria-label="Language"><option value="te-IN">తెలుగు</option><option value="hi-IN">हिन्दी</option><option value="en-IN">English</option></select>
+</header>
+<main>
+  <section id="home">
+    <button id="greet" class="bubble"><b data-t="hello"></b><span data-t="help"></span><i aria-hidden="true">🔊</i></button>
+    <button id="talk" class="mic" data-label="tap"><svg><use href="#mic"/></svg></button>
+    <p class="tap" data-t="tap"></p>
+    <div class="tiles">
+      <button data-q="farmersQ" class="g"><span aria-hidden="true">🌾</span><b data-t="farmers"></b></button>
+      <button data-q="womenQ" class="p"><span aria-hidden="true">👩</span><b data-t="women"></b></button>
+      <button data-q="pensionQ" class="b"><span aria-hidden="true">👵</span><b data-t="pension"></b></button>
+      <button data-q="healthQ" class="y"><span aria-hidden="true">🏥</span><b data-t="health"></b></button>
+    </div>
+    <label class="photo"><span aria-hidden="true">📷</span><b data-t="photo"></b><input id="photo" type="file" accept="image/*,application/pdf"></label>
+    <p class="note" data-t="privacy"></p>
+  </section>
+  <section id="listen" hidden>
+    <h1 data-t="listening"></h1>
+    <div class="mic live"><svg><use href="#mic"/></svg></div>
+    <button id="stop" class="primary" data-t="stop"></button>
+  </section>
+  <section id="chat" hidden>
+    <div id="log" aria-live="polite"></div>
+  </section>
+</main>
+<p id="toast" role="alert" hidden></p>
+<form id="ask"><input id="text" maxlength="1000" autocomplete="off" data-ph="more"><button id="send" data-label="send">➤</button><button type="button" id="talk2" class="mic small" data-label="tap" hidden><svg><use href="#mic"/></svg></button></form>
+</body>
+</html>

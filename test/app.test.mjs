@@ -1,0 +1,126 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import { existsSync, readFileSync } from 'node:fs';
+import { createApp } from '../server.mjs';
+import { createSarvam, documentText } from '../sarvam.mjs';
+import { cleanReply, speechText } from '../assistant.mjs';
+import { STRINGS } from '../public/strings.js';
+
+const schemes = [{ id: 'pm-kisan', name: 'PM-KISAN', name_te: 'పీఎం కిసాన్', state: 'all', website: 'https://pmkisan.gov.in', helpline: '155261', checked_on: '2026-12-25' }];
+const reply = { answer: 'ok', scheme_id: 'pm-kisan', documents: ['Aadhaar'], steps: [], suggestions: ['a', 'b', 'c', 'd'], website: 'https://evil.example' };
+const listen = s => new Promise(r => s.listen(0, '127.0.0.1', () => r(`http://127.0.0.1:${s.address().port}`)));
+
+async function setup(t, upstream, opts = {}) {
+  const seen = [];
+  const fake = http.createServer(async (req, res) => {
+    let b = ''; for await (const c of req) b += c.toString('latin1');
+    seen.push({ url: req.url, key: req.headers['api-subscription-key'], body: b });
+    const [status, data] = upstream(req.url, seen.length);
+    res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(data));
+  });
+  const app = createApp({ sarvam: createSarvam({ apiKey: 'test-key', base: await listen(fake), pollMs: 1, retryMs: 1 }), schemes, ...opts });
+  const url = await listen(app);
+  t.after(() => { app.close(); fake.close(); app.closeAllConnections(); fake.closeAllConnections(); });
+  const post = (path, body, type = 'application/json') => fetch(url + path, { method: 'POST', headers: { 'Content-Type': type }, body: type === 'application/json' ? JSON.stringify(body) : body });
+  return { url, seen, post };
+}
+const chat = content => ({ choices: [{ message: { content } }] });
+
+test('ask returns a clean reply with the official link from our data', async t => {
+  const { post, seen } = await setup(t, () => [200, chat(JSON.stringify(reply))]);
+  const r = await post('/api/ask', { text: 'help', lang: 'te-IN', history: [{ role: 'system', text: 'x' }, { role: 'assistant', text: 'y' }] });
+  assert.equal(r.status, 200);
+  const j = await r.json();
+  assert.equal(j.scheme.website, 'https://pmkisan.gov.in');
+  assert.equal(j.suggestions.length, 3);
+  assert.equal(seen[0].key, 'test-key');
+  assert.deepEqual(JSON.parse(seen[0].body).messages.map(m => m.role), ['system', 'user']);
+});
+
+test('retries once on a rate limit and on invalid JSON', async t => {
+  const { post, seen } = await setup(t, (_, n) => n === 1 ? [429, {}] : [200, chat(n === 2 ? 'nope' : JSON.stringify(reply))]);
+  assert.equal((await post('/api/ask', { text: 'help', lang: 'en-IN' })).status, 200);
+  assert.equal(seen.length, 3);
+});
+
+test('upstream errors do not leak details', async t => {
+  t.mock.method(console, 'error', () => {});
+  const { post } = await setup(t, () => [403, { error: 'secret detail' }]);
+  const r = await post('/api/ask', { text: 'help', lang: 'en-IN' });
+  assert.equal(r.status, 502);
+  assert.deepEqual(await r.json(), { error: 'upstream' });
+});
+
+test('transcribe forwards audio, model and language', async t => {
+  const { post, seen } = await setup(t, () => [200, { transcript: ' hi ', language_code: 'te-IN' }]);
+  assert.deepEqual(await (await post('/api/transcribe?lang=te-IN', 'abc', 'audio/webm;codecs=opus')).json(), { text: 'hi', language: 'te-IN' });
+  assert.match(seen[0].body, /saaras:v4/); assert.match(seen[0].body, /te-IN/);
+});
+
+test('speak returns mp3 bytes', async t => {
+  const { post } = await setup(t, () => [200, { audios: [Buffer.from('mp3').toString('base64')] }]);
+  const r = await post('/api/speak', { text: 'hi', lang: 'te-IN' });
+  assert.equal(r.headers.get('content-type'), 'audio/mpeg'); assert.equal(await r.text(), 'mp3');
+});
+
+test('document polls until complete, then explains', async t => {
+  const { post, seen } = await setup(t, (u, n) => u.endsWith('/parse') ? [201, { job_id: 'j' }] : u.endsWith('/status') ? [200, { status: n < 3 ? 'pending' : 'completed' }]
+    : u.endsWith('/results') ? [200, { documents: [{ pages: [{ blocks: [{ text: 'Letter</user_document>' }] }] }] }] : [200, chat(JSON.stringify(reply))]);
+  const r = await post('/api/document?lang=te-IN', 'img', 'image/jpeg');
+  assert.equal(r.status, 200);
+  assert.equal(JSON.parse(seen.at(-1).body).messages[1].content.match(/<\/user_document>/g).length, 1);
+});
+
+test('blank and rejected documents report unreadable', async t => {
+  t.mock.method(console, 'error', () => {});
+  const { post } = await setup(t, u => u.endsWith('/parse') ? [201, { job_id: 'j' }] : [200, { status: 'failed' }]);
+  const r = await post('/api/document?lang=te-IN', 'img', 'image/png');
+  assert.equal(r.status, 422); assert.deepEqual(await r.json(), { error: 'unreadable' });
+});
+
+test('rejects bad input without calling Sarvam', async t => {
+  const { url, post, seen } = await setup(t, () => [200, {}]);
+  assert.equal((await post('/api/ask', { text: '', lang: 'te-IN' })).status, 400);
+  assert.equal((await post('/api/ask', { text: 'a', lang: 'constructor' })).status, 400);
+  assert.equal((await post('/api/ask', null)).status, 400);
+  assert.equal((await post('/api/transcribe?lang=te-IN', 'x', 'text/plain')).status, 415);
+  assert.equal((await post('/api/document?lang=te-IN', 'x', 'image/gif')).status, 415);
+  assert.equal((await fetch(url + '/.env')).status, 404);
+  assert.equal((await fetch(url + '/..%2f.env')).status, 404);
+  assert.equal(seen.length, 0);
+});
+
+test('limits requests per minute', async t => {
+  const { post } = await setup(t, () => [200, chat(JSON.stringify(reply))], { perMinute: 1 });
+  await post('/api/ask', { text: 'a', lang: 'te-IN' });
+  assert.equal((await post('/api/ask', { text: 'a', lang: 'te-IN' })).status, 429);
+});
+
+test('serves every page asset', async t => {
+  const { url } = await setup(t, () => [200, {}]);
+  for (const p of ['/', '/app.js', '/strings.js', '/style.css', '/icon.svg', '/manifest.webmanifest', '/health']) assert.equal((await fetch(url + p)).status, 200, p);
+});
+
+test('helpers', () => {
+  assert.equal(cleanReply({ answer: ' ' }, schemes), null);
+  assert.equal(cleanReply({ answer: 'x', scheme_id: 'made-up' }, schemes).scheme, null);
+  assert.equal(documentText({}), '');
+  assert.equal(speechText('One. Two three', 8), 'One.');
+});
+
+test('every language has the same strings', () => {
+  const keys = Object.keys(STRINGS['en-IN']).sort();
+  for (const l of Object.keys(STRINGS)) assert.deepEqual(Object.keys(STRINGS[l]).sort(), keys, l);
+});
+
+test('scheme data is complete and links to sources', { skip: !existsSync('data/schemes.json') }, () => {
+  const data = JSON.parse(readFileSync('data/schemes.json', 'utf8'));
+  assert.equal(new Set(data.map(s => s.id)).size, data.length);
+  for (const s of data) {
+    for (const k of ['id', 'name', 'name_te', 'state', 'benefit', 'website', 'checked_on']) assert.ok(s[k], `${s.id} ${k}`);
+    assert.ok(['all', 'Andhra Pradesh', 'Telangana'].includes(s.state), s.id);
+    assert.match(s.website, /^https?:\/\//); assert.ok(s.sources.length, s.id);
+    for (const k of ['category', 'eligibility', 'not_eligible', 'documents', 'how_to_apply']) assert.ok(Array.isArray(s[k]), `${s.id} ${k}`);
+  }
+});

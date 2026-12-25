@@ -1,0 +1,40 @@
+# GramaSahayak
+
+A voice-first assistant that helps people in rural India understand government welfare schemes. Ask in Telugu, Hindi or English and get a short answer as voice and text, with the documents needed and the steps to apply. You can also photograph a letter or form and have it explained.
+
+![Main screens](docs/sketches/main-screen-flow-english.png)
+
+## Run it
+
+You need Node.js 22.9 or newer and a [Sarvam AI](https://dashboard.sarvam.ai) API key. There are no packages to install.
+
+```sh
+cp .env.example .env   # then add your key to .env
+npm start              # http://localhost:3000
+npm test               # uses a fake Sarvam server, so it costs nothing
+```
+
+Browsers allow the microphone only on `localhost` or HTTPS, so testing on a phone needs an HTTPS address.
+
+## How it works
+
+| Step | Sarvam service |
+| --- | --- |
+| Speech to text | `saaras:v4` |
+| Answer | `sarvam-105b` |
+| Text to speech | `bulbul:v3` |
+| Reading a photo or PDF | Document AI |
+
+- `server.mjs`: web server, input checks and rate limit. The API key stays here.
+- `sarvam.mjs`: Sarvam API client.
+- `assistant.mjs`: prompts and reply checks.
+- `data/schemes.json`: the scheme facts, each with its sources and the date it was checked.
+- `public/`: the web app.
+
+The model is told to use only the facts in `data/schemes.json`. Official links and helplines are taken directly from that file, not from the model.
+
+## Limits
+
+- Scheme rules change. The app gives guidance, not an official decision, so confirm at the government office.
+- Voice, photos and questions are sent to Sarvam AI. This server does not store them. Sarvam's documentation says document jobs are kept for 8 days.
+- The rate limit is per server process and there are no user accounts. Add stronger limits before a public launch.
