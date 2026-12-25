@@ -1,8 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { existsSync, readFileSync } from 'node:fs';
-import { createApp } from '../server.mjs';
+import { createApp, loadSchemes } from '../server.mjs';
 import { createSarvam, documentText } from '../sarvam.mjs';
 import { cleanReply, numbersSupported, speechText } from '../assistant.mjs';
 import { speechState } from '../public/voice.js';
@@ -149,11 +148,18 @@ test('every language has the same strings', () => {
   for (const l of Object.keys(STRINGS)) assert.deepEqual(Object.keys(STRINGS[l]).sort(), keys, l);
 });
 
-test('scheme data is complete and links to sources', { skip: !existsSync('data/schemes.json') }, () => {
-  const data = JSON.parse(readFileSync('data/schemes.json', 'utf8'));
-  assert.equal(new Set(data.map(s => s.id)).size, data.length);
-  for (const s of data) {
+test('with many schemes, only the selected ones reach the answer call', async t => {
+  const many = Array.from({ length: 30 }, (_, i) => ({ ...schemes[0], id: `s${i}`, name: `Scheme ${i}`, category: ['savings'], benefit: `BENEFIT-${i}-END` }));
+  const { post, seen } = await setup(t, (_, n) => [200, chat(n === 1 ? '{"ids":["S7","made-up"]}' : '{"answer":"ok","scheme_id":"s7"}')], { schemes: many });
+  const r = await (await post('/api/ask', { text: 'post office', lang: 'en-IN' })).json();
+  assert.equal(r.scheme.id, 's7'); assert.equal(seen.length, 2);
+  assert.match(seen[1].body, /BENEFIT-7-END/); assert.doesNotMatch(seen[1].body, /BENEFIT-8-END/);
+});
+
+test('scheme data is complete and links to sources', () => {
+  for (const s of loadSchemes()) {
     for (const k of ['id', 'name', 'name_te', 'state', 'benefit', 'website', 'checked_on']) assert.ok(s[k], `${s.id} ${k}`);
+    assert.match(s.id, /^[a-z0-9-]+$/);
     assert.ok(['all', 'Andhra Pradesh', 'Telangana'].includes(s.state), s.id);
     assert.match(s.website, /^https?:\/\//); assert.ok(s.sources.length, s.id);
     for (const k of ['category', 'eligibility', 'not_eligible', 'documents', 'how_to_apply']) assert.ok(Array.isArray(s[k]), `${s.id} ${k}`);

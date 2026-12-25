@@ -1,4 +1,4 @@
-// Prompts and validation. Facts come only from data/schemes.json, never from the model's memory.
+// Prompts and validation. Facts come only from data/*.json, never from the model's memory.
 export const LANGUAGES = { 'te-IN': 'Telugu', 'hi-IN': 'Hindi', 'en-IN': 'English' };
 
 const RULES = lang => `You are GramaSahayak, a patient helper for people in rural India.
@@ -11,14 +11,35 @@ function catalogue(schemes) {
     ({ id, name, name_te, category, state, benefit, eligibility, not_eligible, documents, how_to_apply, uncertain })));
 }
 
+// With many schemes, a quick first call picks the relevant ones; only their full facts go to the answer call.
+export const SELECT_ABOVE = 20;
+export function selectMessages({ text, history = [], schemes }) {
+  const index = schemes.map(s => [s.id, s.name, s.name_te, s.state, s.category.join('/'), (s.keywords ?? []).join(', ')].join(' | ')).join('\n');
+  return [
+    { role: 'system', content: `Pick the entries needed to answer the user's last message. It comes from speech recognition in Telugu, Hindi or English, so allow for misheard words. Use the earlier messages to understand words like "this scheme".
+For a specific question, pick the 1 to 4 best entries. For a general question such as "which savings schemes are there", pick up to 10. Include both central and state entries that fit; if the user names a state, leave out the other state's. If nothing fits, return an empty list.
+Reply with one JSON object: {"ids": ["id", ...]}
+
+ENTRIES (id | name | Telugu name | state | category | keywords):
+${index}` },
+    ...history.map(h => ({ role: h.role, content: h.text })),
+    { role: 'user', content: text },
+  ];
+}
+export function selected(raw, schemes) {
+  const ids = strings(raw.ids, 10).map(id => id.toLowerCase());
+  return schemes.filter(s => ids.includes(s.id));
+}
+
 export function askMessages({ text, language, history = [], documentText = '', schemes }) {
   const system = `${RULES(LANGUAGES[language])}
 
 Answer the exact question the user asked, in the first sentence. Then add only what helps with that question. The question comes from speech recognition, so allow for misheard or misspelled words and work out the likely meaning. If you truly cannot tell what is meant, ask one short question back.
 For the schemes in SCHEMES, use ONLY those facts for amounts, eligibility, documents and steps, and set "verified" to true. Always say the scheme's name and its main amount, and fill scheme_id (or scheme_ids when there are several).
 Never tell the user they are eligible or qualify from age or one detail alone. Say they may be able to get it, and name the main conditions still to check, such as income, BPL list or land.
+For savings and insurance, give the interest rate or premium, the lock-in and who guarantees it, say if the rate may change, and never tell the user which one to choose; compare them plainly instead. If something is closed or has not started, say that first.
 If the user asks for a loan but the matching scheme is a grant, or the other way round, say so.
-For any other government service or scheme (for example a ration card, an income certificate or a sewing machine scheme), set "verified" to false and give careful general guidance: what it is for, which office usually handles it, and what papers are commonly asked for. Do not state amounts, dates, phone numbers or websites, and do not claim that a scheme is open now. If you do not know it, say so.
+For any other government service or scheme that is not in SCHEMES, set "verified" to false and give careful general guidance: what it is for, which office usually handles it, and what papers are commonly asked for. Do not state amounts, dates, phone numbers or websites, and do not claim that a scheme is open now. If you do not know it, say so.
 If the question has nothing to do with government services, set "verified" to false, reply briefly and say what you can help with.
 If "uncertain" is set, mention that the detail should be confirmed. For a state scheme, say which state it is for.
 If the user asks whether they are eligible and you lack a needed detail, ask one simple question at a time.

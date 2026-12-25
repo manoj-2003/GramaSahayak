@@ -1,9 +1,9 @@
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { readFileSync, readdirSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { createSarvam, SarvamError } from './sarvam.mjs';
-import { LANGUAGES, askMessages, documentMessages, cleanReply, numbersSupported, speechText } from './assistant.mjs';
+import { LANGUAGES, SELECT_ABOVE, selectMessages, selected, askMessages, documentMessages, cleanReply, numbersSupported, speechText } from './assistant.mjs';
 
 const PUBLIC = {
   '/': ['index.html', 'text/html; charset=utf-8'],
@@ -41,6 +41,13 @@ async function json(req) {
 const language = v => { if (!Object.hasOwn(LANGUAGES, v)) throw new HttpError(400, 'bad_language'); return v; };
 const text = (v, max) => { if (typeof v !== 'string' || !v.trim() || v.length > max) throw new HttpError(400, 'bad_text'); return v.trim(); };
 
+export function loadSchemes(dir = new URL('./data/', import.meta.url)) {
+  const all = readdirSync(dir).filter(f => f.endsWith('.json')).sort().flatMap(f => JSON.parse(readFileSync(new URL(f, dir), 'utf8')));
+  const ids = new Set(all.map(s => s.id));
+  if (ids.size !== all.length) throw new Error('Two entries in data/ share an id');
+  return all;
+}
+
 export function createApp({ sarvam, schemes, trustProxy = false, perMinute = 40 }) {
   async function reply(messages, fromDocument = false) {
     const raw = await sarvam.chatJson(messages, r => cleanReply(r, schemes) && numbersSupported(r, messages));
@@ -70,8 +77,11 @@ export function createApp({ sarvam, schemes, trustProxy = false, perMinute = 40 
         .filter(h => h && ['user', 'assistant'].includes(h.role) && typeof h.text === 'string')
         .map(h => ({ role: h.role, text: h.text.slice(0, 2000) }));
       while (history.length && history[0].role !== 'user') history.shift();
+      const question = text(b.text, 1000), lang = language(b.lang);
+      const relevant = schemes.length <= SELECT_ABOVE ? schemes
+        : selected(await sarvam.chatJson(selectMessages({ text: question, history, schemes }), r => Array.isArray(r.ids)), schemes);
       return reply(askMessages({
-        text: text(b.text, 1000), language: language(b.lang), history, schemes,
+        text: question, language: lang, history, schemes: relevant,
         documentText: typeof b.documentText === 'string' ? b.documentText.slice(0, 12000) : '',
       }));
     },
@@ -116,7 +126,7 @@ export function createApp({ sarvam, schemes, trustProxy = false, perMinute = 40 
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (!process.env.SARVAM_API_KEY) { console.error('SARVAM_API_KEY is missing. Copy .env.example to .env and add it.'); process.exit(1); }
-  const schemes = JSON.parse(readFileSync(fileURLToPath(new URL('./data/schemes.json', import.meta.url)), 'utf8'));
+  const schemes = loadSchemes();
   const port = Number(process.env.PORT) || 3000;
   createApp({ sarvam: createSarvam({ apiKey: process.env.SARVAM_API_KEY }), schemes, trustProxy: process.env.TRUST_PROXY === '1' })
     .listen(port, () => console.log(`GramaSahayak: http://localhost:${port} (${schemes.length} schemes)`));

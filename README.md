@@ -28,13 +28,14 @@ Browsers allow the microphone only on `localhost` or HTTPS, so testing on a phon
 - `server.mjs`: web server, input checks and rate limit. The API key stays here.
 - `sarvam.mjs`: Sarvam API client.
 - `assistant.mjs`: prompts and reply checks.
-- `data/schemes.json`: the scheme facts, each with its sources and the date it was checked.
+- `data/*.json`: the scheme facts, each with its sources and the date it was checked. Every JSON file in this folder is loaded. Above 20 entries, a first model call picks the relevant ones.
 - `public/`: the web app. `voice.js` ends the recording about 2 seconds after the speaker stops.
 
 For the schemes in `data/schemes.json`, the model is told to use only those facts. Other questions, such as ration cards, get general guidance that is labelled and spoken as unverified. Official links and helplines are taken directly from that file, not from the model. Every number of two or more digits in a reply must also appear in the source text; otherwise the server asks the model again, because it sometimes garbles dates and amounts.
 
 ## Limits
 
+- Only 15 schemes have checked facts so far. Most savings, loan, education and card questions get general guidance marked as unverified.
 - Some scheme details could not be confirmed on official pages. Each entry's `uncertain` field says which; Annadata Sukhibhava is the weakest. Review the data before real use, and again in January 2027.
 - The number check cannot catch wrong numbers written as words, or a real number used in the wrong place.
 - The Telugu and Hindi wording has not been reviewed by a native speaker.
