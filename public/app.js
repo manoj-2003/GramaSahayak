@@ -3,6 +3,7 @@ import { STEP_MS, speechState } from './voice.js';
 const $ = id => document.getElementById(id);
 const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
 const player = new Audio();
+const bars = Array.from({ length: 25 }, () => $('bars').appendChild(document.createElement('i')));
 let lang = 'te-IN', history = [], documentText = '', recorder = null, busy = false, session = 0, toastTimer;
 try { const saved = localStorage.getItem('lang'); if (STRINGS[saved]) lang = saved; } catch { /* storage blocked */ }
 const t = k => STRINGS[lang][k];
@@ -109,16 +110,21 @@ async function record() {
     meter.getFloatTimeDomainData(wave);
     const level = Math.sqrt(wave.reduce((sum, x) => sum + x * x, 0) / wave.length);
     levels.push(level); $('level').style.setProperty('--v', Math.min(1, level * 8).toFixed(2));
+    // The bars show the real sound level, newest on the right, so a dead microphone looks dead.
+    bars.forEach((b, i) => b.style.setProperty('--h', Math.max(0.07, Math.min(1, Math.sqrt(levels[levels.length - bars.length + i] ?? 0) * 2.4)).toFixed(2)));
     const s = speechState(levels);
     silentMic = s.silentMic;
-    if ((s.done || silentMic) && rec.state === 'recording') rec.stop();
+    $('listen').classList.toggle('silent', silentMic);
+    const hint = t(silentMic ? 'silentMic' : s.heard ? 'hearing' : 'speakNow');
+    if ($('hint').textContent !== hint) $('hint').textContent = hint;
+    if (s.done && rec.state === 'recording') rec.stop();
   }, STEP_MS);
   rec.ondataavailable = e => chunks.push(e.data);
   rec.onstop = async () => {
     clearTimeout(timer); clearInterval(watch); audio.close(); stream.getTracks().forEach(x => x.stop()); recorder = null;
     if (mine !== session) return;
     if (silentMic) { show(history.length ? 'chat' : 'home'); toast(t('silentMic')); return; }
-    busy = true; $('listen').querySelector('h1').textContent = t('thinking'); $('stop').hidden = true;
+    busy = true; $('listen').querySelector('h1').textContent = t('thinking'); $('stop').hidden = true; $('hint').textContent = '';
     try {
       const type = rec.mimeType || 'audio/webm';
       const { text } = await (await post('/api/transcribe?lang=' + lang, new Blob(chunks, { type }), type)).json();
@@ -129,6 +135,7 @@ async function record() {
     } catch (e) { if (mine === session) { busy = false; show(history.length ? 'chat' : 'home'); fail(e); } }
   };
   $('listen').querySelector('h1').textContent = t('listening'); $('stop').hidden = false;
+  $('listen').classList.remove('silent'); $('hint').textContent = t('speakNow'); bars.forEach(b => b.style.setProperty('--h', '0.07'));
   show('listen'); rec.start();
 }
 async function shrink(file) {

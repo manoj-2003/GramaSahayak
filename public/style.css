@@ -10,12 +10,14 @@ main{flex:1;padding:16px}section{display:flex;flex-direction:column;gap:14px}
 .mic{align-self:center;width:136px;height:136px;border-radius:50%;border:0;background:var(--mic);box-shadow:0 0 0 12px #ffc67655;margin:14px;display:grid;place-items:center}
 .mic svg{width:52%;height:52%;fill:#fff;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round}.mic svg path,symbol path{fill:none}
 .mic.small{width:48px;height:48px;margin:0;box-shadow:none;flex:none}#level{box-shadow:0 0 0 calc(4px + var(--v,0)*50px) #d9480f33;transition:box-shadow .1s}
+#bars{display:flex;align-items:center;justify-content:center;gap:5px;height:84px}#bars i{width:7px;height:100%;border-radius:4px;background:var(--green);transform:scaleY(var(--h,.07));transition:transform .1s linear}
+#listen.silent #bars i{background:#b9c2bb}#listen.silent #hint{color:#a3300f}#listen.silent .mic{filter:grayscale(1)}
 .tap{text-align:center;font-weight:700;font-size:21px;margin:0}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tiles button{min-height:84px;border:1px solid #0002;border-radius:16px}.tiles span{display:block;font-size:26px;line-height:1.2}
 .g{background:#dff0d6}.p{background:#fbdde4}.b{background:#dce8fa}.y{background:#fdedc0}
 .photo{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 16px;border:2px dashed #8a978e;border-radius:16px;background:#fff;cursor:pointer;position:relative}.photo span{font-size:26px}.photo input{position:absolute;inset:0;opacity:0;cursor:pointer}.photo:focus-within{outline:3px solid #1c5fc4}
 .note{font-size:14px;color:#56635b;margin:0}
-#listen{align-items:center;padding-top:40px;gap:36px}h1{font-size:26px;margin:0}
+#listen{align-items:center;padding-top:40px;gap:24px}h1{font-size:26px;margin:0}
 .primary{background:var(--green);color:#fff;border:0;border-radius:26px;min-height:52px;padding:0 34px;font-weight:700}
 #log{display:flex;flex-direction:column;gap:14px}.me{align-self:flex-end;background:#dff0d6;border-radius:16px 16px 4px 16px;padding:10px 14px;margin:0;max-width:88%;border:0;text-align:left}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;overflow-wrap:anywhere}.card h2{color:var(--green);font-size:21px;margin:0 0 6px}.card h3{font-size:18px;margin:16px 0 4px}.card p{margin:0 0 12px}.card ul,.card ol{margin:0;padding-left:26px}
