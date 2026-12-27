@@ -41,16 +41,21 @@ export function createSarvam({ apiKey, base = 'https://api.sarvam.ai', pollMs = 
       return { text: (r.transcript ?? '').trim(), language: r.language_code ?? null };
     },
 
-    // accept(value) returns false to ask the model again.
+    // accept(value) returns true, or false or a reason (string) to ask the model again.
     async chatJson(messages, accept = () => true) {
+      let retry = [];
       for (let attempt = 0; ; attempt++) {
         const r = await postJson('/v2/chat/completions', {
           model: 'sarvam-105b', reasoning_effort: 'low', temperature: 0.2, max_tokens: 4000,
-          response_format: { type: 'json_object' }, messages,
+          response_format: { type: 'json_object' }, messages: [...messages, ...retry],
         }, chatTimeoutMs, true);
         try {
           const value = JSON.parse(r.choices[0].message.content);
-          if (value && typeof value === 'object' && !Array.isArray(value) && accept(value)) return value;
+          if (value && typeof value === 'object' && !Array.isArray(value)) {
+            const verdict = accept(value);
+            if (verdict === true) return value;
+            if (typeof verdict === 'string') retry = [{ role: 'assistant', content: JSON.stringify(value) }, { role: 'user', content: verdict }];
+          }
         } catch { /* fall through to retry */ }
         if (attempt >= 3) throw new SarvamError(502, 'Model did not return an acceptable reply');
       }

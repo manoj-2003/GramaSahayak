@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import { createApp, loadSchemes } from '../server.mjs';
 import { createSarvam, documentText } from '../sarvam.mjs';
-import { cleanReply, numbersSupported, speechText } from '../assistant.mjs';
+import { cleanReply, hideIds, numbersSupported, speechText } from '../assistant.mjs';
 import { speechState } from '../public/voice.js';
 import { STRINGS } from '../public/strings.js';
 
@@ -134,6 +134,20 @@ test('general answers are marked unverified and odd-case ids still match', () =>
   assert.equal(cleanReply({ answer: 'x', verified: true, scheme_id: 'pm-kisan' }, schemes).verified, true);
   assert.equal(cleanReply({ answer: 'x' }, schemes, true).verified, true);
   assert.equal(cleanReply({ answer: 'x', scheme_id: 'PM-Kisan' }, schemes).scheme.id, 'pm-kisan');
+});
+
+test('hides ID numbers from the document but keeps dates and amounts', () => {
+  const doc = 'Policy 31A2-000999888/44/00/000 Aadhaar 1234 5678 9012 paid 70,205 on 15-01-2027';
+  assert.equal(hideIds('Policy 31A2-000999888/44/00/000 and 1234 5678 9012', doc), 'Policy XXXX and XXXX');
+  assert.equal(hideIds('15-01-2027 31-03-2027', '15-01-2027 31-03-2027'), '15-01-2027 31-03-2027');
+  assert.equal(hideIds('Paid 70,205. Call 1800-111-565', doc), 'Paid 70,205. Call 1800-111-565');
+});
+
+test('amounts are refused unless they come from our data', async t => {
+  const { post, seen } = await setup(t, (_, n) => [200, chat(n === 1 ? '{"answer":"Loans up to Rs 10 lakh"}' : '{"answer":"Ask your bank"}')]);
+  const r = await (await post('/api/ask', { text: 'loan of 10 lakh', lang: 'en-IN' })).json();
+  assert.equal(r.answer, 'Ask your bank'); assert.equal(r.verified, false);
+  assert.match(JSON.parse(seen[1].body).messages.at(-1).content, /must not state any amount/);
 });
 
 test('helpers', () => {

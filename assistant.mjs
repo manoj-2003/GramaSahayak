@@ -38,6 +38,8 @@ Answer the exact question the user asked, in the first sentence. Then add only w
 For the schemes in SCHEMES, use ONLY those facts for amounts, eligibility, documents and steps, and set "verified" to true. Always say the scheme's name and its main amount, and fill scheme_id (or scheme_ids when there are several).
 Never tell the user they are eligible or qualify from age or one detail alone. Say they may be able to get it, and name the main conditions still to check, such as income, BPL list or land.
 For savings and insurance, give the interest rate or premium, the lock-in and who guarantees it, say if the rate may change, and never tell the user which one to choose; compare them plainly instead. If something is closed or has not started, say that first.
+Only mention schemes that serve the need the user stated. Never offer an unrelated one, such as a gas connection or a savings account to someone asking for a business loan. If nothing in SCHEMES fits, say you do not have verified details for it and give the general guidance described below.
+If a <user_document> is given and the question is about it, answer from the document. Do not say people's names, or policy, account, Aadhaar or other ID numbers from it.
 If the user asks for a loan but the matching scheme is a grant, or the other way round, say so.
 For any other government service or scheme that is not in SCHEMES, set "verified" to false and give careful general guidance: what it is for, which office usually handles it, and what papers are commonly asked for. Do not state amounts, dates, phone numbers or websites, and do not claim that a scheme is open now. If you do not know it, say so.
 If the question has nothing to do with government services, set "verified" to false, reply briefly and say what you can help with.
@@ -50,6 +52,7 @@ Today is ${new Date().toISOString().slice(0, 10)}. Do not present a date that ha
 Reply with one JSON object:
 {"answer": "2 to 6 short sentences",
  "verified": true or false,
+ "from_document": true only if the answer explains the <user_document>, else false,
  "scheme_id": "id of the one scheme the answer is mainly about, or null",
  "scheme_ids": ["ids of all schemes named in the answer"],
  "documents": ["documents needed for that scheme, translated; [] if no single scheme"],
@@ -84,6 +87,15 @@ Reply with one JSON object:
 const strings = (v, max) => (Array.isArray(v) ? v : []).filter(x => typeof x === 'string' && x.trim()).map(x => x.trim()).slice(0, max);
 
 // The official link and helpline come from our data, so the model cannot invent them.
+// Policy, account and ID numbers from a photographed document must not be shown or read aloud.
+export function hideIds(value, documentText) {
+  if (typeof value === 'string') {
+    return value.replace(/[A-Z0-9]*\d[A-Z0-9]*(?:[/-][A-Z0-9]+| \d{4}(?![\d/-]))*/gi, m => (m.match(/\d/g).length >= 9 && documentText.includes(m) ? 'XXXX' : m));
+  }
+  if (Array.isArray(value)) return value.map(v => hideIds(v, documentText));
+  return value;
+}
+
 export function cleanReply(raw, schemes, fromDocument = false) {
   const answer = typeof raw.answer === 'string' ? raw.answer.trim() : '';
   if (!answer) return null;
@@ -96,7 +108,7 @@ export function cleanReply(raw, schemes, fromDocument = false) {
     steps: strings(raw.steps, 10),
     suggestions: strings(raw.suggestions, 3),
     // Only answers tied to our checked data, or to the user's own document, count as verified.
-    verified: fromDocument || (raw.verified !== false && Boolean(s || related.length)),
+    verified: fromDocument || Boolean(s || related.length),
     related,
     scheme: s ? { id: s.id, name: s.name, name_te: s.name_te, state: s.state, website: s.website, helpline: s.helpline ?? null, checked_on: s.checked_on } : null,
   };
@@ -115,6 +127,17 @@ export function numbersSupported(raw, messages) {
   for (const [, n] of source.matchAll(/(\d+(?:\.\d+)?) lakh/g)) known.add(String(Math.round(Number(n) * 100000)));
   const reply = [raw.answer, ...(Array.isArray(raw.documents) ? raw.documents : []), ...(Array.isArray(raw.steps) ? raw.steps : []), ...(Array.isArray(raw.suggestions) ? raw.suggestions : [])];
   return numbersIn(reply.filter(x => typeof x === 'string').join('\n')).every(n => n.length < 2 || known.has(n));
+}
+
+// Returns true, or a message telling the model what to correct.
+export function checkReply(raw, messages, schemes, documentText = '') {
+  const r = cleanReply(raw, schemes);
+  if (!r) return 'Your JSON had no "answer". Send the complete JSON object again.';
+  if (!numbersSupported(raw, messages)) return 'Some numbers in your reply are not in the facts you were given. Send the complete JSON object again, copying every number exactly or leaving it out.';
+  const all = [r.answer, ...r.documents, ...r.steps].join('\n');
+  const money = /(?:₹|\bRs\.?|రూ\.?|रु\.?|रू\.?)\s*\d|\d[\d,.]*\s*(?:lakh|crore|rupees|లక్ష|కోట్|రూపాయ|వేల|लाख|करोड़|रुप)/i;
+  if (!r.verified && !documentText && money.test(all)) return 'This answer is not based on a scheme in SCHEMES, so it must not state any amount of money. Send the complete JSON object again without amounts. If it is based on a scheme in SCHEMES, fill in scheme_id or scheme_ids.';
+  return true;
 }
 
 // Bulbul accepts at most 2,500 characters; cut at the end of a sentence.

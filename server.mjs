@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { readFileSync, readdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { createSarvam, SarvamError } from './sarvam.mjs';
-import { LANGUAGES, SELECT_ABOVE, selectMessages, selected, askMessages, documentMessages, cleanReply, numbersSupported, speechText } from './assistant.mjs';
+import { LANGUAGES, SELECT_ABOVE, selectMessages, selected, askMessages, documentMessages, cleanReply, hideIds, checkReply, speechText } from './assistant.mjs';
 
 const PUBLIC = {
   '/': ['index.html', 'text/html; charset=utf-8'],
@@ -49,9 +49,11 @@ export function loadSchemes(dir = new URL('./data/', import.meta.url)) {
 }
 
 export function createApp({ sarvam, schemes, trustProxy = false, perMinute = 40 }) {
-  async function reply(messages, fromDocument = false) {
-    const raw = await sarvam.chatJson(messages, r => cleanReply(r, schemes) && numbersSupported(r, messages));
-    return cleanReply(raw, schemes, fromDocument);
+  async function reply(messages, documentText = '', fromDocument = false) {
+    const raw = await sarvam.chatJson(messages, r => checkReply(r, messages, schemes, documentText));
+    const r = cleanReply(raw, schemes, fromDocument || Boolean(documentText && raw.from_document === true));
+    for (const k of ['answer', 'documents', 'steps', 'suggestions']) r[k] = hideIds(r[k], documentText);
+    return r;
   }
   const hits = new Map();
   function limit(req) {
@@ -80,10 +82,11 @@ export function createApp({ sarvam, schemes, trustProxy = false, perMinute = 40 
       const question = text(b.text, 1000), lang = language(b.lang);
       const relevant = schemes.length <= SELECT_ABOVE ? schemes
         : selected(await sarvam.chatJson(selectMessages({ text: question, history, schemes }), r => Array.isArray(r.ids)), schemes);
+      const documentText = typeof b.documentText === 'string' ? b.documentText.slice(0, 12000) : '';
       return reply(askMessages({
         text: question, language: lang, history, schemes: relevant,
-        documentText: typeof b.documentText === 'string' ? b.documentText.slice(0, 12000) : '',
-      }));
+        documentText,
+      }), documentText);
     },
     async '/api/document'(req, url) {
       const type = (req.headers['content-type'] ?? '').split(';')[0];
@@ -91,7 +94,7 @@ export function createApp({ sarvam, schemes, trustProxy = false, perMinute = 40 
       const lang = language(url.searchParams.get('lang'));
       const documentText = (await sarvam.readDocument(await body(req, 10_000_000), type, lang)).slice(0, 12000);
       if (!documentText) throw new HttpError(422, 'unreadable');
-      return { ...await reply(documentMessages({ documentText, language: lang, schemes }), true), documentText };
+      return { ...await reply(documentMessages({ documentText, language: lang, schemes }), documentText, true), documentText };
     },
     async '/api/speak'(req) {
       const b = await json(req);

@@ -31,7 +31,7 @@ Browsers allow the microphone only on `localhost` or HTTPS, so testing on a phon
 - `data/*.json`: the scheme facts, each with its sources and the date it was checked. Every JSON file in this folder is loaded. Above 20 entries, a first model call picks the relevant ones.
 - `public/`: the web app. `voice.js` ends the recording about 2 seconds after the speaker stops.
 
-For the schemes in `data/schemes.json`, the model is told to use only those facts. Other questions, such as ration cards, get general guidance that is labelled and spoken as unverified. Official links and helplines are taken directly from that file, not from the model. Every number of two or more digits in a reply must also appear in the source text; otherwise the server asks the model again, because it sometimes garbles dates and amounts.
+For the schemes in `data/schemes.json`, the model is told to use only those facts. Other questions, such as ration cards, get general guidance that is labelled and spoken as unverified. Official links and helplines are taken directly from that file, not from the model. Every number of two or more digits in a reply must also appear in the source text; otherwise the server asks the model again, because it sometimes garbles dates and amounts. Answers not based on a scheme in the data may not state amounts of money, and long ID numbers from a photographed document are hidden.
 
 ## Limits
 
