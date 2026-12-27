@@ -3,7 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { readFileSync, readdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { createSarvam, SarvamError } from './sarvam.mjs';
-import { LANGUAGES, SELECT_ABOVE, selectMessages, selected, askMessages, documentMessages, cleanReply, hideIds, checkReply, speechText } from './assistant.mjs';
+import { createSearch } from './search.mjs';
+import { LANGUAGES, SELECT_ABOVE, selectMessages, selected, askMessages, documentMessages, cleanReply, hideIds, checkReply, checkWebReply, notFound, webMessages, webSources, speechText } from './assistant.mjs';
 
 const PUBLIC = {
   '/': ['index.html', 'text/html; charset=utf-8'],
@@ -48,12 +49,22 @@ export function loadSchemes(dir = new URL('./data/', import.meta.url)) {
   return all;
 }
 
-export function createApp({ sarvam, schemes, trustProxy = false, perMinute = 40 }) {
+export function createApp({ sarvam, schemes, search = null, trustProxy = false, perMinute = 40 }) {
   async function reply(messages, documentText = '', fromDocument = false) {
     const raw = await sarvam.chatJson(messages, r => checkReply(r, messages, schemes, documentText));
     const r = cleanReply(raw, schemes, fromDocument || Boolean(documentText && raw.from_document === true));
     for (const k of ['answer', 'documents', 'steps', 'suggestions']) r[k] = hideIds(r[k], documentText);
     return r;
+  }
+  async function webReply(question, lang, history, query) {
+    try {
+      const results = await search(query);
+      if (!results.length) return null;
+      const messages = webMessages({ text: question, language: lang, history, results });
+      const raw = await sarvam.chatJson(messages, r => checkWebReply(r, messages, results));
+      const sources = webSources(raw, results);
+      return sources.length ? { ...cleanReply(raw, []), sources } : null;
+    } catch (e) { console.error('Web search:', e.message); return null; } // answer without the web instead
   }
   const hits = new Map();
   function limit(req) {
@@ -80,13 +91,21 @@ export function createApp({ sarvam, schemes, trustProxy = false, perMinute = 40 
         .map(h => ({ role: h.role, text: h.text.slice(0, 2000) }));
       while (history.length && history[0].role !== 'user') history.shift();
       const question = text(b.text, 1000), lang = language(b.lang);
-      const relevant = schemes.length <= SELECT_ABOVE ? schemes
-        : selected(await sarvam.chatJson(selectMessages({ text: question, history, schemes }), r => Array.isArray(r.ids)), schemes);
+      const aboutDocument = typeof b.documentText === 'string' && b.documentText !== '';
+      let relevant = schemes;
+      if (schemes.length > SELECT_ABOVE || (search && !aboutDocument)) {
+        const route = await sarvam.chatJson(selectMessages({ text: question, history, schemes }), r => Array.isArray(r.ids));
+        relevant = selected(route, schemes);
+        if (search && !aboutDocument && route.covered !== true && typeof route.search_query === 'string') {
+          const found = await webReply(question, lang, history, route.search_query);
+          if (found) return found;
+        }
+      }
       const documentText = typeof b.documentText === 'string' ? b.documentText.slice(0, 12000) : '';
-      return reply(askMessages({
+      return await reply(askMessages({
         text: question, language: lang, history, schemes: relevant,
         documentText,
-      }), documentText);
+      }), documentText).catch(e => { if (e.rejected) return notFound(lang); throw e; });
     },
     async '/api/document'(req, url) {
       const type = (req.headers['content-type'] ?? '').split(';')[0];
@@ -94,7 +113,8 @@ export function createApp({ sarvam, schemes, trustProxy = false, perMinute = 40 
       const lang = language(url.searchParams.get('lang'));
       const documentText = (await sarvam.readDocument(await body(req, 10_000_000), type, lang)).slice(0, 12000);
       if (!documentText) throw new HttpError(422, 'unreadable');
-      return { ...await reply(documentMessages({ documentText, language: lang, schemes }), documentText, true), documentText };
+      const explained = await reply(documentMessages({ documentText, language: lang, schemes }), documentText, true);
+      return { ...explained, documentText };
     },
     async '/api/speak'(req) {
       const b = await json(req);
@@ -131,6 +151,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (!process.env.SARVAM_API_KEY) { console.error('SARVAM_API_KEY is missing. Copy .env.example to .env and add it.'); process.exit(1); }
   const schemes = loadSchemes();
   const port = Number(process.env.PORT) || 3000;
-  createApp({ sarvam: createSarvam({ apiKey: process.env.SARVAM_API_KEY }), schemes, trustProxy: process.env.TRUST_PROXY === '1' })
-    .listen(port, () => console.log(`GramaSahayak: http://localhost:${port} (${schemes.length} schemes)`));
+  createApp({ sarvam: createSarvam({ apiKey: process.env.SARVAM_API_KEY }), schemes, search: process.env.SERPAPI_KEY ? createSearch({ apiKey: process.env.SERPAPI_KEY }) : null, trustProxy: process.env.TRUST_PROXY === '1' })
+    .listen(port, () => console.log(`GramaSahayak: http://localhost:${port} (${schemes.length} schemes, web search ${process.env.SERPAPI_KEY ? 'on' : 'off'})`));
 }

@@ -25,9 +25,12 @@ Browsers allow the microphone only on `localhost` or HTTPS, so testing on a phon
 | Text to speech | `bulbul:v3` |
 | Reading a photo or PDF | Document AI |
 
+When the checked data cannot answer, and `SERPAPI_KEY` is set, the app searches Google through [SerpApi](https://serpapi.com), keeps only official sites such as `gov.in`, answers from those extracts and links to them. `search.mjs` holds the list of allowed sites.
+
 - `server.mjs`: web server, input checks and rate limit. The API key stays here.
 - `sarvam.mjs`: Sarvam API client.
 - `assistant.mjs`: prompts and reply checks.
+- `search.mjs`: optional web search, official sites only.
 - `data/*.json`: the scheme facts, each with its sources and the date it was checked. Every JSON file in this folder is loaded. Above 20 entries, a first model call picks the relevant ones.
 - `public/`: the web app. `voice.js` ends the recording about 2 seconds after the speaker stops.
 
@@ -35,10 +38,11 @@ For the schemes in `data/schemes.json`, the model is told to use only those fact
 
 ## Limits
 
-- Only 15 schemes have checked facts so far. Most savings, loan, education and card questions get general guidance marked as unverified.
+- Only 15 schemes and the post office savings products have checked facts so far. Other questions are answered from short search extracts of official sites, which can be old or incomplete.
+- Post office interest rates are for October to December 2026. Check them again in January 2027.
 - Some scheme details could not be confirmed on official pages. Each entry's `uncertain` field says which; Annadata Sukhibhava is the weakest. Review the data before real use, and again in January 2027.
 - The number check cannot catch wrong numbers written as words, or a real number used in the wrong place.
 - The Telugu and Hindi wording has not been reviewed by a native speaker.
 - Scheme rules change. The app gives guidance, not an official decision, so confirm at the government office.
-- Voice, photos and questions are sent to Sarvam AI. This server does not store them. Sarvam's documentation says document jobs are kept for 8 days.
+- Voice, photos and questions are sent to Sarvam AI, and some questions are searched on Google through SerpApi. This server does not store them. Sarvam's documentation says document jobs are kept for 8 days.
 - The rate limit is per server process and there are no user accounts. Add stronger limits before a public launch.

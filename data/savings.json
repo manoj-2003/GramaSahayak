@@ -1,0 +1,60 @@
+[
+  {
+    "id": "post-office-savings",
+    "name": "Post Office Savings Schemes (Savings Account, RD, Time Deposit, MIS, Senior Citizen, PPF, NSC, KVP)",
+    "name_te": "పోస్టాఫీసు పొదుపు పథకాలు",
+    "category": [
+      "savings"
+    ],
+    "state": "all",
+    "benefit": "Safe savings backed by the central government. Interest rates for October to December 2026: Savings Account 4%. Recurring Deposit (RD) 6.7%, 5 years. Time Deposit (TD) 6.9% for 1 year, 7.0% for 2 years, 7.1% for 3 years, 7.5% for 5 years. Monthly Income Scheme (MIS) 7.4%, paid every month, 5 years. Senior Citizens Savings Scheme (SCSS) 8.2%, 5 years. Public Provident Fund (PPF) 7.1%, 15 years. National Savings Certificate (NSC) 7.7%, paid at the end of 5 years. Kisan Vikas Patra (KVP) 7.5%, money doubles in 115 months. For a girl child, see Sukanya Samriddhi Yojana.",
+    "eligibility": [
+      "Savings Account: minimum deposit Rs 500",
+      "RD: minimum Rs 100 a month, no maximum",
+      "Time Deposit: minimum Rs 1,000",
+      "MIS: minimum Rs 1,000, maximum Rs 9 lakh in a single account or Rs 15 lakh in a joint account",
+      "Senior Citizens Savings Scheme: generally for age 60 or above, minimum Rs 1,000, maximum Rs 30 lakh",
+      "PPF: Rs 500 to Rs 1.5 lakh in a financial year",
+      "NSC: minimum Rs 1,000, no maximum"
+    ],
+    "not_eligible": [],
+    "documents": [
+      "Aadhaar card",
+      "PAN card",
+      "Photos",
+      "Mobile number"
+    ],
+    "how_to_apply": [
+      "Go to your nearest post office.",
+      "Ask for the account opening form for the scheme you want.",
+      "Give the form, documents and first deposit.",
+      "Take the passbook or certificate and check the name and amount.",
+      "Before you deposit, ask for today's interest rate and the rule for taking money out early."
+    ],
+    "helpline": null,
+    "website": "https://www.indiapost.gov.in/banking-services/savings",
+    "sources": [
+      "https://utilities.cept.gov.in/dop/pdfbind.ashx?id=15533",
+      "https://dea.gov.in/files/budget_division_documents/Q2ROI.pdf",
+      "https://www.nsiindia.gov.in/InternalPage.aspx?Id_Pk=132"
+    ],
+    "checked_on": "2026-12-27",
+    "uncertain": "The Department of Posts order says rates for October to December 2026 did not change. The figures themselves were read from search extracts of the India Post, National Savings Institute and district government pages, because the India Post site blocks automated reading. Rates may change on 1 January 2027. Some official pages still show old MIS limits of Rs 4.5 lakh and Rs 9 lakh. The document list is the usual one and should be confirmed at the post office. Rules for taking money out early were not checked.",
+    "keywords": [
+      "post office",
+      "savings",
+      "interest rate",
+      "RD",
+      "fixed deposit",
+      "PPF",
+      "NSC",
+      "KVP",
+      "MIS",
+      "senior citizen",
+      "పోస్టాఫీసు",
+      "పొదుపు",
+      "వడ్డీ",
+      "డిపాజిట్"
+    ]
+  }
+]

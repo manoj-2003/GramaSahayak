@@ -57,7 +57,7 @@ export function createSarvam({ apiKey, base = 'https://api.sarvam.ai', pollMs = 
             if (typeof verdict === 'string') retry = [{ role: 'assistant', content: JSON.stringify(value) }, { role: 'user', content: verdict }];
           }
         } catch { /* fall through to retry */ }
-        if (attempt >= 3) throw new SarvamError(502, 'Model did not return an acceptable reply');
+        if (attempt >= 3) throw Object.assign(new SarvamError(502, 'Model did not return an acceptable reply'), { rejected: true });
       }
     },
 

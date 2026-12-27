@@ -44,16 +44,22 @@ async function speak(text) {
 }
 
 // People who cannot read must hear the warning too.
-const aloud = r => r.verified ? r.answer : `${r.answer} ${t('unverified')}`;
+const caution = r => r.sources.length ? t('fromWeb') : r.verified ? '' : t('unverified');
+const aloud = r => `${r.answer} ${caution(r)}`.trim();
 
 function chip(label, onClick) { const b = el('button', label, 'chip'); b.type = 'button'; b.onclick = onClick; return b; }
 function card(r) {
   const c = el('article', '', 'card');
   if (r.scheme) c.append(el('h2', lang === 'te-IN' ? r.scheme.name_te || r.scheme.name : r.scheme.name));
-  if (!r.verified) c.append(el('p', t('unverified'), 'note unsure'));
+  if (caution(r)) c.append(el('p', caution(r), 'note unsure'));
   c.append(el('p', r.answer), chip('🔊 ' + t('listen'), () => { unlock(); speak(aloud(r)); }));
   for (const [key, items, tag] of [['docs', r.documents, 'ul'], ['steps', r.steps, 'ol']]) if (items.length) {
     const list = el(tag); items.forEach(i => list.append(el('li', i))); c.append(el('h3', t(key)), list);
+  }
+  if (r.sources.length) {
+    const row = el('div', '', 'row');
+    r.sources.forEach(s => { const a = el('a', '🔗 ' + new URL(s.link).hostname, 'chip'); a.href = s.link; a.title = s.title; a.target = '_blank'; a.rel = 'noopener noreferrer'; row.append(a); });
+    c.append(el('h3', t('sources')), row);
   }
   if (r.scheme) {
     const row = el('div', '', 'row');

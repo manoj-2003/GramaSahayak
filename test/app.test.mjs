@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import { createApp, loadSchemes } from '../server.mjs';
 import { createSarvam, documentText } from '../sarvam.mjs';
-import { cleanReply, hideIds, numbersSupported, speechText } from '../assistant.mjs';
+import { checkReply, cleanReply, hideIds, numbersSupported, speechText } from '../assistant.mjs';
+import { createSearch, isOfficial } from '../search.mjs';
 import { speechState } from '../public/voice.js';
 import { STRINGS } from '../public/strings.js';
 
-const schemes = [{ id: 'pm-kisan', name: 'PM-KISAN', name_te: 'పీఎం కిసాన్', state: 'all', website: 'https://pmkisan.gov.in', helpline: '155261', checked_on: '2026-12-25' }];
+const schemes = [{ id: 'pm-kisan', name: 'PM-KISAN', name_te: 'పీఎం కిసాన్', state: 'all', category: ['farmers'], website: 'https://pmkisan.gov.in', helpline: '155261', checked_on: '2026-12-25' }];
 const reply = { answer: 'ok', scheme_id: 'pm-kisan', documents: ['Aadhaar'], steps: [], suggestions: ['a', 'b', 'c', 'd'], website: 'https://evil.example' };
 const listen = s => new Promise(r => s.listen(0, '127.0.0.1', () => r(`http://127.0.0.1:${s.address().port}`)));
 
@@ -111,7 +112,8 @@ test('asks again when a number is not in the source', async t => {
 test('never shows a reply whose numbers stay wrong', async t => {
   t.mock.method(console, 'error', () => {});
   const { post, seen } = await setup(t, () => [200, chat('{"answer":"pay 99999"}')]);
-  assert.equal((await post('/api/ask', { text: 'x', lang: 'en-IN' })).status, 502); assert.equal(seen.length, 4);
+  const r = await (await post('/api/ask', { text: 'x', lang: 'en-IN' })).json();
+  assert.match(r.answer, /^Sorry/); assert.equal(r.verified, false); assert.equal(seen.length, 4);
 });
 
 test('number check understands commas, lakh and Indian digits', () => {
@@ -148,6 +150,41 @@ test('amounts are refused unless they come from our data', async t => {
   const r = await (await post('/api/ask', { text: 'loan of 10 lakh', lang: 'en-IN' })).json();
   assert.equal(r.answer, 'Ask your bank'); assert.equal(r.verified, false);
   assert.match(JSON.parse(seen[1].body).messages.at(-1).content, /must not state any amount/);
+});
+
+test('searches official sites only when our data has no answer', async t => {
+  const queries = [];
+  const search = async q => { queries.push(q); return [{ title: 'Mudra', link: 'https://www.mudra.org.in/x', snippet: 'Loans up to Rs 20 lakh', date: null }]; };
+  const { post } = await setup(t, (_, n) => [200, chat(['{"ids":[],"covered":false,"search_query":"mudra loan"}', '{"answer":"Up to Rs 20 lakh","used":[1]}', '{"ids":["pm-kisan"],"covered":true,"search_query":"x"}', JSON.stringify(reply)][n - 1])], { search });
+  const web = await (await post('/api/ask', { text: 'business loan', lang: 'en-IN' })).json();
+  assert.equal(web.answer, 'Up to Rs 20 lakh'); assert.equal(web.verified, false);
+  assert.deepEqual(web.sources, [{ title: 'Mudra', link: 'https://www.mudra.org.in/x' }]);
+  const known = await (await post('/api/ask', { text: 'pm kisan', lang: 'en-IN' })).json();
+  assert.equal(known.verified, true); assert.deepEqual(queries, ['mudra loan']);
+});
+
+test('a failed search still gives an answer', async t => {
+  t.mock.method(console, 'error', () => {});
+  const { post } = await setup(t, (_, n) => [200, chat(n === 1 ? '{"ids":[],"covered":false,"search_query":"mudra"}' : '{"answer":"Ask a bank"}')], { search: async () => { throw new Error('down'); } });
+  const r = await (await post('/api/ask', { text: 'loan', lang: 'en-IN' })).json();
+  assert.equal(r.answer, 'Ask a bank');
+});
+
+test('search drops unofficial sites and personal numbers, and reuses results', async t => {
+  const urls = [];
+  const fake = http.createServer((req, res) => { urls.push(req.url); res.end(JSON.stringify({ organic_results: [{ title: 'a', link: 'https://pib.gov.in/a', snippet: 's' }, { title: 'b', link: 'https://pmkisan-gov.in.example.com', snippet: 's' }] })); });
+  const search = createSearch({ apiKey: 'k', base: await listen(fake) });
+  t.after(() => { fake.close(); fake.closeAllConnections(); });
+  assert.deepEqual((await search('status 1234 5678 9012 pm kisan')).map(r => r.link), ['https://pib.gov.in/a']);
+  await search('status 1234 5678 9012 pm kisan');
+  assert.equal(urls.length, 1); assert.doesNotMatch(urls[0], /5678/);
+  assert.equal(isOfficial('https://fakegov.in/'), false); assert.equal(isOfficial('javascript:alert(1)'), false);
+});
+
+test('spots amounts written in words, but not fingerprints', () => {
+  const m = [{ content: '' }];
+  for (const a of ['up to fifty thousand rupees', 'యాభై వేల రూపాయలు', 'పది లక్షల లోన్', 'दस लाख']) assert.notEqual(checkReply({ answer: a }, m, schemes), true, a);
+  for (const a of ['వేలిముద్ర ఇవ్వండి', 'మీ లక్ష్యం', 'Ask the bank']) assert.equal(checkReply({ answer: a }, m, schemes), true, a);
 });
 
 test('helpers', () => {
