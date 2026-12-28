@@ -29,6 +29,13 @@ export function createSarvam({ apiKey, base = 'https://api.sarvam.ai', pollMs = 
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   }, timeout, retryTimeout);
 
+  async function speakPart(text, language) {
+    const r = await postJson('/text-to-speech', {
+      text, language_code: language, model: 'bulbul:v3', speaker: 'kavitha', pace: 0.95, output_audio_codec: 'mp3',
+    });
+    return Buffer.from(r.audios[0], 'base64');
+  }
+
   return {
     async transcribe(audio, type, language = 'unknown') {
       const form = new FormData();
@@ -62,10 +69,9 @@ export function createSarvam({ apiKey, base = 'https://api.sarvam.ai', pollMs = 
     },
 
     async speak(text, language) {
-      const r = await postJson('/text-to-speech', {
-        text, language_code: language, model: 'bulbul:v3', speaker: 'kavitha', pace: 0.95, output_audio_codec: 'mp3',
-      });
-      return Buffer.from(r.audios[0], 'base64');
+      // Long texts sometimes came back with the last words missing, so speak them in parts and join the MP3s.
+      const parts = await Promise.all(speechParts(text).map(part => speakPart(part, language)));
+      return Buffer.concat(parts);
     },
 
     async readDocument(image, type, language) {
@@ -85,6 +91,18 @@ export function createSarvam({ apiKey, base = 'https://api.sarvam.ai', pollMs = 
       throw new SarvamError(504, 'Document reading timed out');
     },
   };
+}
+
+// Whole sentences, joined up to about `max` characters. Dots inside numbers (6.7) are not sentence ends.
+export function speechParts(text, max = 160) {
+  const parts = [];
+  for (const sentence of text.split(/(?<=[.!?।])\s+/)) {
+    if (!sentence.trim()) continue;
+    const last = parts.at(-1);
+    if (last && last.length + sentence.length < max) parts[parts.length - 1] = `${last} ${sentence}`;
+    else parts.push(sentence);
+  }
+  return parts;
 }
 
 export function documentText(results) {

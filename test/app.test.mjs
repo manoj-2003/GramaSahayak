@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { createApp, loadSchemes } from '../server.mjs';
-import { createSarvam, documentText } from '../sarvam.mjs';
+import { createSarvam, documentText, speechParts } from '../sarvam.mjs';
 import { checkReply, cleanReply, hideIds, numbersSupported, speechText } from '../assistant.mjs';
 import { createSearch, isOfficial } from '../search.mjs';
 import { speechState } from '../public/voice.js';
@@ -185,6 +185,13 @@ test('spots amounts written in words, but not fingerprints', () => {
   const m = [{ content: '' }];
   for (const a of ['up to fifty thousand rupees', 'యాభై వేల రూపాయలు', 'పది లక్షల లోన్', 'दस लाख']) assert.notEqual(checkReply({ answer: a }, m, schemes), true, a);
   for (const a of ['వేలిముద్ర ఇవ్వండి', 'మీ లక్ష్యం', 'Ask the bank']) assert.equal(checkReply({ answer: a }, m, schemes), true, a);
+});
+
+test('long speech is split at sentence ends without losing words', () => {
+  const text = 'RD gives 6.7 percent. ' + 'This is a sentence. '.repeat(20) + 'వడ్డీ మారవచ్చు. यह ठीक है। Last words';
+  const parts = speechParts(text);
+  assert.ok(parts.length > 2 && parts.every(p => p.length <= 160));
+  assert.equal(parts.join(' '), text); assert.match(parts[0], /6\.7 percent/);
 });
 
 test('helpers', () => {
