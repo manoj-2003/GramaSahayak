@@ -16,7 +16,7 @@ const PUBLIC = {
   '/icon.svg': ['icon.svg', 'image/svg+xml'],
   '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'],
 };
-for (const l of ['te', 'hi', 'en']) for (const n of [1, 2, 3, 4]) PUBLIC[`/guide/${l}-${n}.mp3`] = [`guide/${l}-${n}.mp3`, 'audio/mpeg'];
+for (const l of ['te', 'hi', 'en']) for (const n of [0, 1, 2, 3, 4]) PUBLIC[`/guide/${l}-${n}.mp3`] = [`guide/${l}-${n}.mp3`, 'audio/mpeg'];
 const HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'no-referrer',

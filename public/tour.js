@@ -1,6 +1,7 @@
 // First-visit guide: pick a language, then see and hear what each part of the screen does.
 const $ = id => document.getElementById(id);
-const STEPS = ['talk', 'topics', 'photoBox', 'helpArea'];
+// The first step explains what the app is for, so it highlights nothing.
+const STEPS = [null, 'talk', 'topics', 'photoBox', 'helpArea'];
 const voice = new Audio();
 let step = 0, open = false, api;
 
@@ -9,24 +10,27 @@ const seen = () => { try { return localStorage.getItem('guided') === '1'; } catc
 
 function place() {
   if (!open || $('tour').dataset.view !== 'step') return;
-  const r = $(STEPS[step]).getBoundingClientRect(), s = $('spot').style, card = $('tourCard');
+  const s = $('spot').style, card = $('tourCard');
+  if (!STEPS[step]) { s.left = s.top = '-20px'; s.width = s.height = '0'; card.classList.remove('top'); return; }
+  const r = $(STEPS[step]).getBoundingClientRect();
   s.left = `${r.left - 8}px`; s.top = `${r.top - 8}px`; s.width = `${r.width + 16}px`; s.height = `${r.height + 16}px`;
   // Keep the card off the highlighted part.
   card.classList.toggle('top', innerHeight - r.bottom < card.offsetHeight + 24 && r.top > innerHeight - r.bottom);
 }
 function say() {
-  voice.src = `/guide/${api.lang().slice(0, 2)}-${step + 1}.mp3`;
+  voice.src = `/guide/${api.lang().slice(0, 2)}-${step}.mp3`;
   voice.play().catch(() => {}); // the text is on screen too
 }
 function showStep(n) {
   step = n; $('tour').dataset.view = 'step';
-  $('tourText').textContent = api.t(`guide${n + 1}`);
+  $('tourText').textContent = api.t(`guide${n}`);
+  $('tourTitle').textContent = api.t('guideTitle'); $('tourTitle').hidden = n !== 0;
   $('tourCount').textContent = `${n + 1} / ${STEPS.length}`;
   $('tourNext').textContent = api.t(n === STEPS.length - 1 ? 'guideStart' : 'guideNext');
   $('tourSkip').textContent = api.t('guideSkip');
   $('tourSay').setAttribute('aria-label', api.t('listen'));
   $('tourSkip').hidden = n === STEPS.length - 1;
-  $(STEPS[n]).scrollIntoView({ block: n === 0 ? 'center' : 'start' });
+  if (STEPS[n]) $(STEPS[n]).scrollIntoView({ block: n === 1 ? 'center' : 'start' });
   place(); $('tourNext').focus({ preventScroll: true }); say();
 }
 function close() {

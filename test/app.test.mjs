@@ -100,7 +100,7 @@ test('limits requests per minute', async t => {
 
 test('serves every page asset', async t => {
   const { url } = await setup(t, () => [200, {}]);
-  for (const p of ['/', '/app.js', '/strings.js', '/voice.js', '/tour.js', ...['te', 'hi', 'en'].flatMap(l => [1, 2, 3, 4].map(n => `/guide/${l}-${n}.mp3`)), '/style.css', '/icon.svg', '/manifest.webmanifest', '/health']) assert.equal((await fetch(url + p)).status, 200, p);
+  for (const p of ['/', '/app.js', '/strings.js', '/voice.js', '/tour.js', ...['te', 'hi', 'en'].flatMap(l => [0, 1, 2, 3, 4].map(n => `/guide/${l}-${n}.mp3`)), '/style.css', '/icon.svg', '/manifest.webmanifest', '/health']) assert.equal((await fetch(url + p)).status, 200, p);
 });
 
 test('asks again when a number is not in the source', async t => {

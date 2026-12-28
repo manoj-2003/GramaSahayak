@@ -34,6 +34,6 @@ main{flex:1;padding:16px}section{display:flex;flex-direction:column;gap:14px}
 #tourLang .big{width:84px;height:84px;align-self:center;padding:20px;border-radius:50%;background:var(--mic);fill:#fff;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round}
 #spot{position:fixed;border-radius:24px;border:4px solid var(--mic);box-shadow:0 0 0 9999px #101a15b8;transition:all .25s}
 #tourCard{position:fixed;left:50%;translate:-50% 0;bottom:16px;width:min(448px,calc(100% - 24px));background:#fff;border-radius:20px;padding:16px 18px}#tourCard.top{bottom:auto;top:16px}
-#tourText{font-size:21px;margin:8px 0 16px}.line{display:flex;justify-content:space-between;align-items:center;gap:12px}#tourCount{color:#56635b}
+#tourTitle{margin:10px 0 0;color:var(--green);font-size:25px;line-height:1.35}#tourText{font-size:21px;margin:8px 0 16px}.line{display:flex;justify-content:space-between;align-items:center;gap:12px}#tourCount{color:#56635b}
 #tourSay{width:48px;height:48px;border:1px solid var(--line);border-radius:50%;background:#fff}#tourSkip{min-height:48px;padding:0 14px;border:0;background:none;color:#46544c;text-decoration:underline}#tourNext{margin-left:auto}
 @media(prefers-reduced-motion:reduce){#spot{transition:none}}

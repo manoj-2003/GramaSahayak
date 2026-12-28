@@ -6,6 +6,8 @@ The app also shows and speaks this guide the first time it is opened. Tap **?** 
 
 ## తెలుగు
 
+**గ్రామసహాయక్ అంటే ఏమిటి?** ప్రభుత్వ పథకాల గురించి మీ భాషలో చెప్పే సహాయకుడు. ఏ పథకం ఉంది, ఏ పత్రాలు కావాలి, ఎలా దరఖాస్తు చేయాలి అని అడగవచ్చు. చదవడం రాకపోయినా, మాట్లాడి వినవచ్చు. ఇది ప్రభుత్వ యాప్ కాదు, సమాచారం మాత్రమే ఇస్తుంది.
+
 1. **భాష ఎంచుకోండి.** తెలుగు, हिन्दी లేదా English నొక్కండి.
 2. **మైక్ నొక్కి అడగండి.** మీరు మాట్లాడటం ఆపగానే సమాధానం వస్తుంది. మొదటిసారి మైక్ అనుమతి అడిగితే Allow నొక్కండి.
 3. **ఏం అడగాలో తెలియకపోతే** రైతులు, మహిళలు, పెన్షన్, పొదుపు వంటి విషయం నొక్కండి.
@@ -17,6 +19,8 @@ The app also shows and speaks this guide the first time it is opened. Tap **?** 
 
 ## हिन्दी
 
+**ग्रामसहायक क्या है?** यह आपको सरकारी योजनाओं के बारे में आपकी भाषा में बताता है। कौन सी योजना है, कौन से कागज़ चाहिए, आवेदन कैसे करें, यह सब पूछ सकते हैं। पढ़ना न आता हो, तो भी बोलकर पूछिए और सुनिए। यह सरकारी ऐप नहीं है, यह सिर्फ़ जानकारी देता है।
+
 1. **भाषा चुनें।** తెలుగు, हिन्दी या English दबाएँ।
 2. **माइक दबाकर पूछें।** आपके रुकते ही जवाब आएगा। पहली बार माइक की अनुमति माँगे तो Allow दबाएँ।
 3. **समझ न आए कि क्या पूछें** तो किसान, महिलाएँ, पेंशन, बचत जैसा विषय दबाएँ।
@@ -27,6 +31,8 @@ The app also shows and speaks this guide the first time it is opened. Tap **?** 
 आधार नंबर, बैंक नंबर, OTP या PIN न बताएँ। आवेदन से पहले सरकारी दफ़्तर में पुष्टि करें।
 
 ## English
+
+**What is GramaSahayak?** It tells you about government schemes in your own language. Ask which schemes there are, what documents you need, and how to apply. Even if you cannot read, you can speak and listen. This is not a government app. It only gives information.
 
 1. **Choose your language.** Tap తెలుగు, हिन्दी or English.
 2. **Tap the microphone and ask.** The answer comes when you stop speaking. If the browser asks to use the microphone the first time, tap Allow.
