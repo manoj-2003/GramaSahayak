@@ -15,14 +15,15 @@
 <header>
   <button id="back" hidden data-label="back">←</button>
   <strong>GramaSahayak</strong>
-  <select id="lang" aria-label="Language"><option value="te-IN">తెలుగు</option><option value="hi-IN">हिन्दी</option><option value="en-IN">English</option></select>
+  <span id="helpArea"><button id="help" data-label="guideHelp">?</button>
+  <select id="lang" aria-label="Language"><option value="te-IN">తెలుగు</option><option value="hi-IN">हिन्दी</option><option value="en-IN">English</option></select></span>
 </header>
 <main>
   <section id="home">
     <button id="greet" class="bubble"><b data-t="hello"></b><span data-t="help"></span><i aria-hidden="true">🔊</i></button>
     <button id="talk" class="mic" data-label="tap"><svg><use href="#mic"/></svg></button>
     <p class="tap" data-t="tap"></p>
-    <div class="tiles">
+    <div class="tiles" id="topics">
       <button data-q="farmersQ" class="g"><span aria-hidden="true">🌾</span><b data-t="farmers"></b></button>
       <button data-q="womenQ" class="p"><span aria-hidden="true">👩</span><b data-t="women"></b></button>
       <button data-q="pensionQ" class="b"><span aria-hidden="true">👵</span><b data-t="pension"></b></button>
@@ -32,7 +33,7 @@
       <button data-q="educationQ" class="p"><span aria-hidden="true">🎓</span><b data-t="education"></b></button>
       <button data-q="cardsQ" class="g"><span aria-hidden="true">🪪</span><b data-t="cards"></b></button>
     </div>
-    <label class="photo"><span aria-hidden="true">📷</span><b data-t="photo"></b><input id="photo" type="file" accept="image/*,application/pdf"></label>
+    <label class="photo" id="photoBox"><span aria-hidden="true">📷</span><b data-t="photo"></b><input id="photo" type="file" accept="image/*,application/pdf"></label>
     <p class="note" data-t="privacy"></p>
   </section>
   <section id="listen" hidden>
@@ -48,5 +49,18 @@
 </main>
 <p id="toast" role="alert" hidden></p>
 <form id="ask"><input id="text" maxlength="1000" autocomplete="off" data-ph="more"><button id="send" data-label="send">➤</button><button type="button" id="talk2" class="mic small" data-label="tap" hidden><svg><use href="#mic"/></svg></button></form>
+<div id="tour" role="dialog" aria-modal="true" aria-labelledby="tourText tourPick" hidden>
+  <div id="spot"></div>
+  <div id="tourLang">
+    <svg class="big" aria-hidden="true"><use href="#mic"/></svg>
+    <h2 id="tourPick">భాష ఎంచుకోండి<br>भाषा चुनें<br>Choose your language</h2>
+    <button data-lang="te-IN" lang="te">తెలుగు</button><button data-lang="hi-IN" lang="hi">हिन्दी</button><button data-lang="en-IN" lang="en">English</button>
+  </div>
+  <div id="tourCard">
+    <div class="line"><span id="tourCount"></span><button id="tourSay">🔊</button></div>
+    <p id="tourText" aria-live="polite"></p>
+    <div class="line"><button id="tourSkip"></button><button id="tourNext" class="primary"></button></div>
+  </div>
+</div>
 </body>
 </html>

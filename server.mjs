@@ -10,11 +10,13 @@ const PUBLIC = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/strings.js': ['strings.js', 'text/javascript; charset=utf-8'],
+  '/tour.js': ['tour.js', 'text/javascript; charset=utf-8'],
   '/voice.js': ['voice.js', 'text/javascript; charset=utf-8'],
   '/style.css': ['style.css', 'text/css; charset=utf-8'],
   '/icon.svg': ['icon.svg', 'image/svg+xml'],
   '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'],
 };
+for (const l of ['te', 'hi', 'en']) for (const n of [1, 2, 3, 4]) PUBLIC[`/guide/${l}-${n}.mp3`] = [`guide/${l}-${n}.mp3`, 'audio/mpeg'];
 const HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'no-referrer',
@@ -123,9 +125,10 @@ export function createApp({ sarvam, schemes, search = null, trustProxy = false, 
   };
 
   return http.createServer(async (req, res) => {
-    const send = (status, type, data) => { res.writeHead(status, { ...HEADERS, 'Content-Type': type, 'Cache-Control': type.includes('json') || type.startsWith('audio') ? 'no-store' : 'no-cache' }); res.end(data); };
+    let url;
+    const send = (status, type, data) => { res.writeHead(status, { ...HEADERS, 'Content-Type': type, 'Cache-Control': type.includes('json') || (type.startsWith('audio') && !url?.pathname.startsWith('/guide/')) ? 'no-store' : 'no-cache' }); res.end(data); };
     try {
-      const url = new URL(req.url, 'http://localhost');
+      url = new URL(req.url, 'http://localhost');
       if (req.method === 'GET' && Object.hasOwn(PUBLIC, url.pathname)) {
         const [file, type] = PUBLIC[url.pathname];
         return send(200, type, await readFile(new URL(`./public/${file}`, import.meta.url)));

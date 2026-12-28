@@ -4,6 +4,8 @@ A voice-first assistant that helps people in rural India understand government w
 
 ![Main screens](docs/sketches/main-screen-flow-english.png)
 
+New users see a short spoken guide in their own language. The written version is in the [user guide](docs/USER_GUIDE.md) (Telugu, Hindi, English).
+
 ## Run it
 
 You need Node.js 22.9 or newer and a [Sarvam AI](https://dashboard.sarvam.ai) API key. There are no packages to install.
@@ -32,7 +34,7 @@ When the checked data cannot answer, and `SERPAPI_KEY` is set, the app searches 
 - `assistant.mjs`: prompts and reply checks.
 - `search.mjs`: optional web search, official sites only.
 - `data/*.json`: the scheme facts, each with its sources and the date it was checked. Every JSON file in this folder is loaded. Above 20 entries, a first model call picks the relevant ones.
-- `public/`: the web app. `voice.js` ends the recording about 2 seconds after the speaker stops.
+- `public/`: the web app. `voice.js` ends the recording about 2 seconds after the speaker stops. `tour.js` is the first-visit guide; its voice files are made by `tools/make-guide-audio.mjs`.
 
 For the schemes in `data/schemes.json`, the model is told to use only those facts. Other questions, such as ration cards, get general guidance that is labelled and spoken as unverified. Official links and helplines are taken directly from that file, not from the model. Every number of two or more digits in a reply must also appear in the source text; otherwise the server asks the model again, because it sometimes garbles dates and amounts. Answers not based on a scheme in the data may not state amounts of money, and long ID numbers from a photographed document are hidden.
 

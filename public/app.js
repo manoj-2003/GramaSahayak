@@ -1,4 +1,5 @@
 import { STRINGS } from './strings.js';
+import { initTour } from './tour.js';
 import { STEP_MS, speechState } from './voice.js';
 const $ = id => document.getElementById(id);
 const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
@@ -157,7 +158,8 @@ function reset() {
   $('log').replaceChildren(); show('home');
 }
 
-$('lang').onchange = e => { lang = e.target.value; try { localStorage.setItem('lang', lang); } catch { /* storage blocked */ } reset(); render(); };
+function setLang(value) { lang = value; try { localStorage.setItem('lang', lang); } catch { /* storage blocked */ } reset(); render(); }
+$('lang').onchange = e => setLang(e.target.value);
 $('back').onclick = reset;
 $('greet').onclick = () => { unlock(); speak(`${t('hello')} ${t('help')}`); };
 $('talk').onclick = $('talk2').onclick = record;
@@ -175,3 +177,4 @@ $('photo').onchange = e => {
   });
 };
 render(); show('home');
+initTour({ t, lang: () => lang, setLang, home: reset });
