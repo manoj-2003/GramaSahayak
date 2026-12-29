@@ -1,10 +1,10 @@
 # GramaSahayak
 
-A voice-first assistant that helps people in rural India understand government welfare schemes. Ask in Telugu, Hindi or English and get a short answer as voice and text, with the documents needed and the steps to apply. You can also photograph a letter or form and have it explained.
+A voice-first assistant that helps people in rural India understand government welfare schemes. Ask in Telugu, Hindi, Tamil, Kannada or English and get a short answer as voice and text, with the documents needed and the steps to apply. You can also photograph a letter or form and have it explained.
 
 ![Main screens](docs/sketches/main-screen-flow-english.png)
 
-New users see a short spoken guide in their own language. The written version is in the [user guide](docs/USER_GUIDE.md) (Telugu, Hindi, English).
+New users see a short spoken guide in their own language. The written version is in the [user guide](docs/USER_GUIDE.md) (Telugu, Hindi, Tamil, Kannada, English).
 
 ## Run it
 
@@ -44,7 +44,8 @@ For the schemes in `data/schemes.json`, the model is told to use only those fact
 - Post office interest rates are for October to December 2026. Check them again in January 2027.
 - Some scheme details could not be confirmed on official pages. Each entry's `uncertain` field says which; Annadata Sukhibhava is the weakest. Review the data before real use, and again in January 2027.
 - The number check cannot catch wrong numbers written as words, or a real number used in the wrong place.
-- The Telugu and Hindi wording has not been reviewed by a native speaker.
+- The Telugu, Hindi, Tamil and Kannada wording has not been reviewed by a native speaker.
+- The checked data covers central schemes and those of Andhra Pradesh and Telangana. Questions about Tamil Nadu and Karnataka schemes are answered from official websites found by search, so they need `SERPAPI_KEY`.
 - Scheme rules change. The app gives guidance, not an official decision, so confirm at the government office.
 - Voice, photos and questions are sent to Sarvam AI, and some questions are searched on Google through SerpApi. This server does not store them. Sarvam's documentation says document jobs are kept for 8 days.
 - The rate limit is per server process and there are no user accounts. Add stronger limits before a public launch.

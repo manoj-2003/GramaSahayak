@@ -8,6 +8,7 @@ const bars = Array.from({ length: 25 }, () => $('bars').appendChild(document.cre
 let lang = 'te-IN', history = [], documentText = '', recorder = null, busy = false, session = 0, toastTimer;
 try { const saved = localStorage.getItem('lang'); if (STRINGS[saved]) lang = saved; } catch { /* storage blocked */ }
 const t = k => STRINGS[lang][k];
+const schemeName = s => s[`name_${lang.slice(0, 2)}`] || s.name;
 
 function el(tag, text, cls) { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
 function render() {
@@ -51,7 +52,7 @@ const aloud = r => `${r.answer} ${caution(r)}`.trim();
 function chip(label, onClick) { const b = el('button', label, 'chip'); b.type = 'button'; b.onclick = onClick; return b; }
 function card(r) {
   const c = el('article', '', 'card');
-  if (r.scheme) c.append(el('h2', lang === 'te-IN' ? r.scheme.name_te || r.scheme.name : r.scheme.name));
+  if (r.scheme) c.append(el('h2', schemeName(r.scheme)));
   if (caution(r)) c.append(el('p', caution(r), 'note unsure'));
   c.append(el('p', r.answer), chip('🔊 ' + t('listen'), () => { unlock(); speak(aloud(r)); }));
   for (const [key, items, tag] of [['docs', r.documents, 'ul'], ['steps', r.steps, 'ol']]) if (items.length) {
@@ -72,7 +73,7 @@ function card(r) {
   const next = el('div', '', 'row');
   if (r.scheme) next.append(chip(t('eligible'), () => ask(t('eligibleQ'))), chip(t('apply'), () => ask(t('apply'))));
   // For a list of schemes, offer each scheme by name instead of the model's guesses.
-  r.related.forEach(s => { const n = lang === 'te-IN' ? s.name_te : s.name; next.append(chip(n, () => ask(n))); });
+  r.related.forEach(s => { const n = schemeName(s); next.append(chip(n, () => ask(n))); });
   if (!r.related.length) r.suggestions.forEach(s => next.append(chip(s, () => ask(s))));
   c.append(next);
   return c;

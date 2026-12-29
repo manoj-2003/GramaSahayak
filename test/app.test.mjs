@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import { createApp, loadSchemes } from '../server.mjs';
 import { createSarvam, documentText, speechParts } from '../sarvam.mjs';
-import { checkReply, cleanReply, hideIds, numbersSupported, speechText } from '../assistant.mjs';
+import { LANGUAGES, checkReply, ownScript, cleanReply, hideIds, numbersSupported, speechText } from '../assistant.mjs';
 import { createSearch, isOfficial } from '../search.mjs';
 import { speechState } from '../public/voice.js';
 import { STRINGS } from '../public/strings.js';
 
 const schemes = [{ id: 'pm-kisan', name: 'PM-KISAN', name_te: 'పీఎం కిసాన్', state: 'all', category: ['farmers'], website: 'https://pmkisan.gov.in', helpline: '155261', checked_on: '2026-12-25' }];
-const reply = { answer: 'ok', scheme_id: 'pm-kisan', documents: ['Aadhaar'], steps: [], suggestions: ['a', 'b', 'c', 'd'], website: 'https://evil.example' };
+const reply = { answer: 'సరే ok', scheme_id: 'pm-kisan', documents: ['Aadhaar'], steps: [], suggestions: ['a', 'b', 'c', 'd'], website: 'https://evil.example' };
 const listen = s => new Promise(r => s.listen(0, '127.0.0.1', () => r(`http://127.0.0.1:${s.address().port}`)));
 
 async function setup(t, upstream, opts = {}) {
@@ -100,7 +100,7 @@ test('limits requests per minute', async t => {
 
 test('serves every page asset', async t => {
   const { url } = await setup(t, () => [200, {}]);
-  for (const p of ['/', '/app.js', '/strings.js', '/voice.js', '/tour.js', ...['te', 'hi', 'en'].flatMap(l => [0, 1, 2, 3, 4].map(n => `/guide/${l}-${n}.mp3`)), '/style.css', '/icon.svg', '/manifest.webmanifest', '/health']) assert.equal((await fetch(url + p)).status, 200, p);
+  for (const p of ['/', '/app.js', '/strings.js', '/voice.js', '/tour.js', ...Object.keys(STRINGS).map(l => l.slice(0, 2)).flatMap(l => [0, 1, 2, 3, 4].map(n => `/guide/${l}-${n}.mp3`)), '/style.css', '/icon.svg', '/manifest.webmanifest', '/health']) assert.equal((await fetch(url + p)).status, 200, p);
 });
 
 test('asks again when a number is not in the source', async t => {
@@ -118,7 +118,8 @@ test('never shows a reply whose numbers stay wrong', async t => {
 
 test('number check understands commas, lakh and Indian digits', () => {
   const m = [{ content: 'Rs 1.20 lakh, 6000 a year, 2027' }];
-  assert.ok(numbersSupported({ answer: '₹1,20,000 and 6,000 in ౨౦౨౭ / २०२७' }, m));
+  assert.ok(numbersSupported({ answer: '₹1,20,000 and 6,000 in ౨౦౨౭ / २०२७ / ௨௦௨௭ / ೨೦೨೭' }, m));
+  assert.ok(!numbersSupported({ answer: '௭௦௦௦' }, m) && !numbersSupported({ answer: '೭೦೦೦' }, m));
   assert.ok(!numbersSupported({ answer: 'ok', steps: ['pay 7,000'] }, m));
 });
 
@@ -172,7 +173,7 @@ test('a failed search still gives an answer', async t => {
 
 test('search drops unofficial sites and personal numbers, and reuses results', async t => {
   const urls = [];
-  const fake = http.createServer((req, res) => { urls.push(req.url); res.end(JSON.stringify({ organic_results: [{ title: 'a', link: 'https://pib.gov.in/a', snippet: 's' }, { title: 'b', link: 'https://pmkisan-gov.in.example.com', snippet: 's' }] })); });
+  const fake = http.createServer((req, res) => { urls.push(req.url); res.end(JSON.stringify({ organic_results: [{ title: 'a', link: 'https://pib.gov.in/a', snippet: 's' }, { title: 'b', link: 'https://pmkisan-gov.in.example.com', snippet: 's' }, { title: 'Highlights', link: 'https://financedept.tn.gov.in/Budget.pdf', snippet: 'Rs 3,000' }] })); });
   const search = createSearch({ apiKey: 'k', base: await listen(fake) });
   t.after(() => { fake.close(); fake.closeAllConnections(); });
   assert.deepEqual((await search('status 1234 5678 9012 pm kisan')).map(r => r.link), ['https://pib.gov.in/a']);
@@ -181,10 +182,23 @@ test('search drops unofficial sites and personal numbers, and reuses results', a
   assert.equal(isOfficial('https://fakegov.in/'), false); assert.equal(isOfficial('javascript:alert(1)'), false);
 });
 
+test('letters of another script are turned into the user\'s script', async t => {
+  const { post } = await setup(t, () => [200, chat(JSON.stringify({ answer: 'சச்சீవాలయம்', steps: ['ఆధార్'] }))]);
+  const r = await (await post('/api/ask', { text: 'x', lang: 'ta-IN' })).json();
+  assert.equal(r.answer, 'சச்சீவாலயம்'); assert.deepEqual(r.steps, ['ஆதார்']);
+  assert.equal(ownScript('ఆధార్ కార్డు', 'kn-IN'), 'ಆಧಾರ್ ಕಾರ್ಡು'); assert.equal(ownScript('ಆಧಾರ್', 'te-IN'), 'ఆధార్');
+  for (const [lang, own] of [['hi-IN', 'PM-KISAN में ₹6,000 मिलते हैं।'], ['kn-IN', 'ಅರ್ಜಿ ಹಾಕಿ। e-KYC'], ['ta-IN', 'இ-சேவை மையம் ஸ்ரீ'], ['en-IN', 'Say నమస్కారం']]) assert.equal(ownScript(own, lang), own);
+});
+
+test('asks again when the answer is in English but the user is not', async t => {
+  const { post, seen } = await setup(t, (_, n) => [200, chat(JSON.stringify({ answer: n === 1 ? 'Go to the village office' : 'கிராம அலுவலகம் செல்லுங்கள், e-KYC' }))]);
+  assert.match((await (await post('/api/ask', { text: 'x', lang: 'ta-IN' })).json()).answer, /^கிராம/); assert.equal(seen.length, 2);
+});
+
 test('spots amounts written in words, but not fingerprints', () => {
   const m = [{ content: '' }];
-  for (const a of ['up to fifty thousand rupees', 'యాభై వేల రూపాయలు', 'పది లక్షల లోన్', 'दस लाख']) assert.notEqual(checkReply({ answer: a }, m, schemes), true, a);
-  for (const a of ['వేలిముద్ర ఇవ్వండి', 'మీ లక్ష్యం', 'Ask the bank']) assert.equal(checkReply({ answer: a }, m, schemes), true, a);
+  for (const a of ['up to fifty thousand rupees', 'యాభై వేల రూపాయలు', 'పది లక్షల లోన్', 'दस लाख', 'ஐம்பதாயிரம் ரூபாய்', 'பத்து லட்சம்', 'ரூ. 500', 'ಐದು ಸಾವಿರ', 'ಹತ್ತು ಲಕ್ಷದ ಸಾಲ', 'ರೂ. ೫೦೦']) assert.notEqual(checkReply({ answer: a }, m, schemes), true, a);
+  for (const a of ['వేలిముద్ర ఇవ్వండి', 'మీ లక్ష్యం', 'Ask the bank', 'லட்சுமி, லட்சியம்', 'ಗೃಹ ಲಕ್ಷ್ಮಿ, ರೋಗ ಲಕ್ಷಣ']) assert.equal(checkReply({ answer: a }, m, schemes), true, a);
 });
 
 test('long speech is split at sentence ends without losing words', () => {
@@ -201,7 +215,20 @@ test('helpers', () => {
   assert.equal(speechText('One. Two three', 8), 'One.');
 });
 
+test('Tamil and Kannada users are not offered Andhra or Telangana schemes by default', async t => {
+  const search = async () => [];
+  const { post, seen } = await setup(t, (_, n) => [200, chat(n % 2 ? '{"ids":["pm-kisan"],"covered":true}' : JSON.stringify(reply))], { search });
+  for (const [lang, state] of [['ta-IN', 'Tamil Nadu'], ['kn-IN', 'Karnataka']]) {
+    seen.length = 0;
+    assert.equal((await post('/api/ask', { text: 'help', lang })).status, 200);
+    for (const s of seen) assert.match(s.body, new RegExp(`most likely lives in ${state}`));
+  }
+  seen.length = 0; await post('/api/ask', { text: 'help', lang: 'te-IN' });
+  for (const s of seen) assert.doesNotMatch(s.body, /Tamil Nadu|Karnataka/);
+});
+
 test('every language has the same strings', () => {
+  assert.deepEqual(Object.keys(STRINGS), Object.keys(LANGUAGES));
   const keys = Object.keys(STRINGS['en-IN']).sort();
   for (const l of Object.keys(STRINGS)) assert.deepEqual(Object.keys(STRINGS[l]).sort(), keys, l);
 });
@@ -216,7 +243,7 @@ test('with many schemes, only the selected ones reach the answer call', async t 
 
 test('scheme data is complete and links to sources', () => {
   for (const s of loadSchemes()) {
-    for (const k of ['id', 'name', 'name_te', 'state', 'benefit', 'website', 'checked_on']) assert.ok(s[k], `${s.id} ${k}`);
+    for (const k of ['id', 'name', 'name_te', 'name_ta', 'name_kn', 'state', 'benefit', 'website', 'checked_on']) assert.ok(s[k], `${s.id} ${k}`);
     assert.match(s.id, /^[a-z0-9-]+$/);
     assert.ok(['all', 'Andhra Pradesh', 'Telangana'].includes(s.state), s.id);
     assert.match(s.website, /^https?:\/\//); assert.ok(s.sources.length, s.id);

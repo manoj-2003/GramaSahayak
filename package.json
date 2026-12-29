@@ -2,7 +2,7 @@
   "name": "gramasahayak",
   "version": "0.1.0",
   "private": true,
-  "description": "Voice-first assistant that explains Indian government welfare schemes in Telugu, Hindi and English",
+  "description": "Voice-first assistant that explains Indian government welfare schemes in Telugu, Hindi, Tamil, Kannada and English",
   "type": "module",
   "engines": { "node": ">=22.9" },
   "scripts": {

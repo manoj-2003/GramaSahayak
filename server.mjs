@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { createSarvam, SarvamError } from './sarvam.mjs';
 import { createSearch } from './search.mjs';
-import { LANGUAGES, SELECT_ABOVE, selectMessages, selected, askMessages, documentMessages, cleanReply, hideIds, checkReply, checkWebReply, notFound, webMessages, webSources, speechText } from './assistant.mjs';
+import { LANGUAGES, SELECT_ABOVE, selectMessages, selected, askMessages, documentMessages, cleanReply, hideIds, checkReply, checkWebReply, checkLanguage, ownScript, notFound, webMessages, webSources, speechText } from './assistant.mjs';
 
 const PUBLIC = {
   '/': ['index.html', 'text/html; charset=utf-8'],
@@ -16,7 +16,7 @@ const PUBLIC = {
   '/icon.svg': ['icon.svg', 'image/svg+xml'],
   '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'],
 };
-for (const l of ['te', 'hi', 'en']) for (const n of [0, 1, 2, 3, 4]) PUBLIC[`/guide/${l}-${n}.mp3`] = [`guide/${l}-${n}.mp3`, 'audio/mpeg'];
+for (const l of Object.keys(LANGUAGES).map(l => l.slice(0, 2))) for (const n of [0, 1, 2, 3, 4]) PUBLIC[`/guide/${l}-${n}.mp3`] = [`guide/${l}-${n}.mp3`, 'audio/mpeg'];
 const HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'no-referrer',
@@ -52,10 +52,10 @@ export function loadSchemes(dir = new URL('./data/', import.meta.url)) {
 }
 
 export function createApp({ sarvam, schemes, search = null, trustProxy = false, perMinute = 40 }) {
-  async function reply(messages, documentText = '', fromDocument = false) {
-    const raw = await sarvam.chatJson(messages, r => checkReply(r, messages, schemes, documentText));
+  async function reply(messages, lang, documentText = '', fromDocument = false) {
+    const raw = await sarvam.chatJson(messages, r => { const ok = checkReply(r, messages, schemes, documentText); return ok === true ? checkLanguage(r, lang) : ok; });
     const r = cleanReply(raw, schemes, fromDocument || Boolean(documentText && raw.from_document === true));
-    for (const k of ['answer', 'documents', 'steps', 'suggestions']) r[k] = hideIds(r[k], documentText);
+    for (const k of ['answer', 'documents', 'steps', 'suggestions']) r[k] = ownScript(hideIds(r[k], documentText), lang);
     return r;
   }
   async function webReply(question, lang, history, query) {
@@ -63,9 +63,12 @@ export function createApp({ sarvam, schemes, search = null, trustProxy = false, 
       const results = await search(query);
       if (!results.length) return null;
       const messages = webMessages({ text: question, language: lang, history, results });
-      const raw = await sarvam.chatJson(messages, r => checkWebReply(r, messages, results));
+      const raw = await sarvam.chatJson(messages, r => { const ok = checkWebReply(r, messages, results); return ok === true ? checkLanguage(r, lang) : ok; });
       const sources = webSources(raw, results);
-      return sources.length ? { ...cleanReply(raw, []), sources } : null;
+      if (!sources.length) return null;
+      const r = cleanReply(raw, []);
+      for (const k of ['answer', 'documents', 'steps', 'suggestions']) r[k] = ownScript(r[k], lang);
+      return { ...r, sources };
     } catch (e) { console.error('Web search:', e.message); return null; } // answer without the web instead
   }
   const hits = new Map();
@@ -96,7 +99,7 @@ export function createApp({ sarvam, schemes, search = null, trustProxy = false, 
       const aboutDocument = typeof b.documentText === 'string' && b.documentText !== '';
       let relevant = schemes;
       if (schemes.length > SELECT_ABOVE || (search && !aboutDocument)) {
-        const route = await sarvam.chatJson(selectMessages({ text: question, history, schemes }), r => Array.isArray(r.ids));
+        const route = await sarvam.chatJson(selectMessages({ language: lang, text: question, history, schemes }), r => Array.isArray(r.ids));
         relevant = selected(route, schemes);
         if (search && !aboutDocument && route.covered !== true && typeof route.search_query === 'string') {
           const found = await webReply(question, lang, history, route.search_query);
@@ -107,7 +110,7 @@ export function createApp({ sarvam, schemes, search = null, trustProxy = false, 
       return await reply(askMessages({
         text: question, language: lang, history, schemes: relevant,
         documentText,
-      }), documentText).catch(e => { if (e.rejected) return notFound(lang); throw e; });
+      }), lang, documentText).catch(e => { if (e.rejected) return notFound(lang); throw e; });
     },
     async '/api/document'(req, url) {
       const type = (req.headers['content-type'] ?? '').split(';')[0];
@@ -115,7 +118,7 @@ export function createApp({ sarvam, schemes, search = null, trustProxy = false, 
       const lang = language(url.searchParams.get('lang'));
       const documentText = (await sarvam.readDocument(await body(req, 10_000_000), type, lang)).slice(0, 12000);
       if (!documentText) throw new HttpError(422, 'unreadable');
-      const explained = await reply(documentMessages({ documentText, language: lang, schemes }), documentText, true);
+      const explained = await reply(documentMessages({ documentText, language: lang, schemes }), lang, documentText, true);
       return { ...explained, documentText };
     },
     async '/api/speak'(req) {

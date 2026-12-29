@@ -3,6 +3,8 @@
     "id": "pm-kisan",
     "name": "PM-KISAN (Pradhan Mantri Kisan Samman Nidhi)",
     "name_te": "పీఎం కిసాన్ సమ్మాన్ నిధి",
+    "name_ta": "பிஎம் கிசான் சம்மான் நிதி",
+    "name_kn": "ಪಿಎಂ ಕಿಸಾನ್ ಸಮ್ಮಾನ್ ನಿಧಿ",
     "category": [
       "farmers"
     ],
@@ -51,6 +53,8 @@
     "id": "pmfby-crop-insurance",
     "name": "PMFBY Crop Insurance (Pradhan Mantri Fasal Bima Yojana)",
     "name_te": "ప్రధానమంత్రి ఫసల్ బీమా యోజన (పంటల బీమా)",
+    "name_ta": "பிரதமரின் பயிர்க் காப்பீட்டுத் திட்டம்",
+    "name_kn": "ಪ್ರಧಾನ ಮಂತ್ರಿ ಫಸಲ್ ಬಿಮಾ ಯೋಜನೆ (ಬೆಳೆ ವಿಮೆ)",
     "category": [
       "farmers"
     ],
@@ -92,6 +96,8 @@
     "id": "kisan-credit-card",
     "name": "Kisan Credit Card (KCC)",
     "name_te": "కిసాన్ క్రెడిట్ కార్డు",
+    "name_ta": "கிசான் கிரெடிட் கார்டு",
+    "name_kn": "ಕಿಸಾನ್ ಕ್ರೆಡಿಟ್ ಕಾರ್ಡ್",
     "category": [
       "farmers"
     ],
@@ -131,6 +137,8 @@
     "id": "ayushman-bharat-pmjay",
     "name": "Ayushman Bharat PM-JAY, including Vay Vandana card for age 70+",
     "name_te": "ఆయుష్మాన్ భారత్ పీఎం జన ఆరోగ్య యోజన (70 ఏళ్లు దాటిన వారికి వయ వందన కార్డు)",
+    "name_ta": "ஆயுஷ்மான் பாரத் மருத்துவக் காப்பீடு (70 வயதுக்கு மேல் வய வந்தனா அட்டை)",
+    "name_kn": "ಆಯುಷ್ಮಾನ್ ಭಾರತ್ ಆರೋಗ್ಯ ಯೋಜನೆ (70 ವರ್ಷ ದಾಟಿದವರಿಗೆ ವಯ ವಂದನ ಕಾರ್ಡ್)",
     "category": [
       "health"
     ],
@@ -172,6 +180,8 @@
     "id": "pmay-gramin",
     "name": "PMAY-Gramin (Pradhan Mantri Awaas Yojana - Gramin)",
     "name_te": "ప్రధానమంత్రి ఆవాస్ యోజన - గ్రామీణ్",
+    "name_ta": "பிரதமரின் ஊரக வீட்டு வசதித் திட்டம்",
+    "name_kn": "ಪ್ರಧಾನ ಮಂತ್ರಿ ಆವಾಸ್ ಯೋಜನೆ (ಗ್ರಾಮೀಣ)",
     "category": [
       "housing"
     ],
@@ -219,6 +229,8 @@
     "id": "ujjwala-pmuy",
     "name": "Ujjwala Yojana (PMUY) free LPG connection",
     "name_te": "ప్రధానమంత్రి ఉజ్వల యోజన",
+    "name_ta": "உஜ்வாலா எரிவாயு இணைப்புத் திட்டம்",
+    "name_kn": "ಉಜ್ವಲ ಗ್ಯಾಸ್ ಸಂಪರ್ಕ ಯೋಜನೆ",
     "category": [
       "women"
     ],
@@ -271,6 +283,8 @@
     "id": "pmmvy-maternity-benefit",
     "name": "PMMVY Maternity Benefit (Pradhan Mantri Matru Vandana Yojana)",
     "name_te": "ప్రధానమంత్రి మాతృ వందన యోజన",
+    "name_ta": "பிரதமரின் தாய்மை உதவித் திட்டம் (மாத்ரு வந்தனா)",
+    "name_kn": "ಪ್ರಧಾನ ಮಂತ್ರಿ ಮಾತೃ ವಂದನಾ ಯೋಜನೆ",
     "category": [
       "women",
       "health"
@@ -316,6 +330,8 @@
     "id": "sukanya-samriddhi-yojana",
     "name": "Sukanya Samriddhi Yojana",
     "name_te": "సుకన్య సమృద్ధి యోజన",
+    "name_ta": "செல்வமகள் சேமிப்புத் திட்டம் (சுகன்யா சம்ரிதி)",
+    "name_kn": "ಸುಕನ್ಯಾ ಸಮೃದ್ಧಿ ಯೋಜನೆ",
     "category": [
       "women"
     ],
@@ -356,6 +372,8 @@
     "id": "ignoaps-old-age-pension",
     "name": "Central Old Age Pension (IGNOAPS, renamed Pradhan Mantri Vridhavastha Pension Yojana)",
     "name_te": "ఇందిరా గాంధీ జాతీయ వృద్ధాప్య పింఛను (కొత్త పేరు: ప్రధానమంత్రి వృద్ధావస్థ పెన్షన్ యోజన)",
+    "name_ta": "இந்திரா காந்தி தேசிய முதியோர் ஓய்வூதியத் திட்டம்",
+    "name_kn": "ಇಂದಿರಾ ಗಾಂಧಿ ರಾಷ್ಟ್ರೀಯ ವೃದ್ಧಾಪ್ಯ ಪಿಂಚಣಿ ಯೋಜನೆ",
     "category": [
       "pension"
     ],
@@ -396,6 +414,8 @@
     "id": "atal-pension-yojana",
     "name": "Atal Pension Yojana (APY)",
     "name_te": "అటల్ పెన్షన్ యోజన",
+    "name_ta": "அடல் ஓய்வூதியத் திட்டம்",
+    "name_kn": "ಅಟಲ್ ಪಿಂಚಣಿ ಯೋಜನೆ",
     "category": [
       "pension"
     ],
@@ -435,6 +455,8 @@
     "id": "vb-g-ram-g-rural-jobs",
     "name": "Rural Job Guarantee: VB-G RAM G (replaced MGNREGA)",
     "name_te": "వీబీ-జీ రామ్ జీ గ్రామీణ ఉపాధి హామీ పథకం (పాత పేరు: ఉపాధి హామీ పథకం, MGNREGA)",
+    "name_ta": "விபி-ஜி ராம் ஜி ஊரக வேலைத் திட்டம்",
+    "name_kn": "ವಿಬಿ-ಜಿ ರಾಮ್ ಜಿ ಗ್ರಾಮೀಣ ಉದ್ಯೋಗ ಯೋಜನೆ",
     "category": [
       "work"
     ],
@@ -478,6 +500,8 @@
     "id": "ntr-bharosa-pension",
     "name": "NTR Bharosa Pension",
     "name_te": "ఎన్టీఆర్ భరోసా పింఛను",
+    "name_ta": "என்டிஆர் பரோசா ஓய்வூதியம் (ஆந்திரா)",
+    "name_kn": "ಎನ್‌ಟಿಆರ್ ಭರೋಸಾ ಪಿಂಚಣಿ (ಆಂಧ್ರ)",
     "category": [
       "pension",
       "women",
@@ -535,6 +559,8 @@
     "id": "annadata-sukhibhava",
     "name": "Annadata Sukhibhava - PM KISAN",
     "name_te": "అన్నదాత సుఖీభవ",
+    "name_ta": "அன்னதாதா சுகீபவ (ஆந்திரா)",
+    "name_kn": "ಅನ್ನದಾತ ಸುಖೀಭವ (ಆಂಧ್ರ)",
     "category": [
       "farmers"
     ],
@@ -575,6 +601,8 @@
     "id": "rythu-bharosa-telangana",
     "name": "Rythu Bharosa",
     "name_te": "రైతు భరోసా",
+    "name_ta": "ரைத்து பரோசா (தெலங்கானா)",
+    "name_kn": "ರೈತು ಭರೋಸಾ (ತೆಲಂಗಾಣ)",
     "category": [
       "farmers"
     ],
@@ -616,6 +644,8 @@
     "id": "cheyutha-pension-telangana",
     "name": "Cheyutha Pension (earlier called Aasara)",
     "name_te": "చేయూత పింఛను (పాత పేరు: ఆసరా)",
+    "name_ta": "சேயூதா ஓய்வூதியம் (தெலங்கானா)",
+    "name_kn": "ಚೇಯೂತ ಪಿಂಚಣಿ (ತೆಲಂಗಾಣ)",
     "category": [
       "pension",
       "women",

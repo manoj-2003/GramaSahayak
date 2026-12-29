@@ -8,6 +8,9 @@ export function isOfficial(link) {
   } catch { return false; }
 }
 
+// Budget papers list totals and one-time payments, which were mistaken for the regular amount of a scheme.
+const isBudget = r => /budget|financedept|\/IBS_|வரவு-செலவு|ಬಜೆಟ್|ఆయవ్యయ|బడ్జెట్|बजट/i.test(`${r.link} ${r.title}`);
+
 export function createSearch({ apiKey, base = 'https://serpapi.com', keepMs = 6 * 3600_000 }) {
   const cache = new Map();
   return async function search(query) {
@@ -22,7 +25,7 @@ export function createSearch({ apiKey, base = 'https://serpapi.com', keepMs = 6 
     try { res = await fetch(`${base}/search.json?${params}`, { signal: AbortSignal.timeout(10000) }); } catch (e) { throw new Error(`Search failed: ${e.name}`); }
     if (!res.ok) throw new Error(`Search failed: HTTP ${res.status}`);
     const results = ((await res.json()).organic_results ?? [])
-      .filter(r => isOfficial(r.link) && typeof r.snippet === 'string')
+      .filter(r => isOfficial(r.link) && typeof r.snippet === 'string' && !isBudget(r))
       .slice(0, 8)
       .map(r => ({ title: String(r.title ?? '').slice(0, 200), link: r.link, snippet: r.snippet.slice(0, 600), date: r.date ?? null }));
     if (cache.size >= 500) cache.delete(cache.keys().next().value);

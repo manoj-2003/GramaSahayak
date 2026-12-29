@@ -1,6 +1,6 @@
 :root{--ink:#22302a;--green:#2e7d4f;--line:#cfd8d1;--mic:#ffc676;--bg:#f8f4e9}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0 auto;max-width:480px;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:18px/1.55 "Noto Sans Telugu","Nirmala UI","Noto Sans",system-ui,sans-serif}
+body{margin:0 auto;max-width:480px;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:18px/1.55 "Noto Sans Telugu","Noto Sans Tamil","Noto Sans Kannada","Nirmala UI","Noto Sans",system-ui,sans-serif}
 button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid #1c5fc4;outline-offset:2px}
 header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:1}
@@ -29,9 +29,9 @@ main{flex:1;padding:16px}section{display:flex;flex-direction:column;gap:14px}
 #topics,#photoBox{scroll-margin-top:90px}
 #tour{position:fixed;inset:0;z-index:5}#tour[data-view=language]{background:var(--bg);overflow:auto}
 #tour[data-view=language] #spot,#tour[data-view=language] #tourCard,#tour[data-view=step] #tourLang{display:none}
-#tourLang{max-width:420px;min-height:100%;margin:auto;padding:24px;display:flex;flex-direction:column;justify-content:center;gap:16px;text-align:center}
-#tourLang h2{font-size:22px;line-height:1.6;margin:0 0 8px}#tourLang button{min-height:76px;border:2px solid var(--green);border-radius:18px;background:#fff;font-size:28px;font-weight:700}
-#tourLang .big{width:84px;height:84px;align-self:center;padding:20px;border-radius:50%;background:var(--mic);fill:#fff;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round}
+#tourLang{max-width:420px;min-height:100%;margin:auto;padding:16px 24px;display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:center}
+#tourLang h2{font-size:18px;line-height:1.55;margin:0 0 4px}#tourLang button{min-height:60px;border:2px solid var(--green);border-radius:18px;background:#fff;font-size:25px;font-weight:700}
+#tourLang .big{width:68px;height:68px;flex:none;align-self:center;padding:16px;border-radius:50%;background:var(--mic);fill:#fff;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round}
 #spot{position:fixed;border-radius:24px;border:4px solid var(--mic);box-shadow:0 0 0 9999px #101a15b8;transition:all .25s}
 #tourCard{position:fixed;left:50%;translate:-50% 0;bottom:16px;width:min(448px,calc(100% - 24px));background:#fff;border-radius:20px;padding:16px 18px}#tourCard.top{bottom:auto;top:16px}
 #tourTitle{margin:10px 0 0;color:var(--green);font-size:25px;line-height:1.35}#tourText{font-size:21px;margin:8px 0 16px}.line{display:flex;justify-content:space-between;align-items:center;gap:12px}#tourCount{color:#56635b}
